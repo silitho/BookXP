@@ -13,6 +13,7 @@
 | `v` | mit zweitem Buch vergleichen |
 | `l` | Lücken gegenüber PGN |
 | `i` | Statistik |
+| `w` | Versionen: wo schneidet `new` auffällig ab (PGN) |
 | `p` | prüfen |
 | `c` | gesäuberte Kopie schreiben |
 | `e` | Baum ab der angezeigten Stellung exportieren |
@@ -37,7 +38,11 @@ Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
 **Lücken:** Züge aus den Partien (mindestens 5, `--min-games`), die das Buch nicht hat. „Buch endet“: Dort hat es gar keinen Zug.
 
-**Eigene Startstellung:** Lücken und Statistik gehen von der Grundstellung aus. Beginnen Partien woanders (etwa aus SPRT-Läufen), steht ihre Zahl als Hinweis dabei.
+**Eigene Startstellung:** Beginnen Partien nicht in der Grundstellung (etwa aus SPRT-Läufen), werten Lücken und Statistik sie ab ihrer Startstellung aus. Ein Hinweis nennt ihre Zahl.
+
+**Versionen (`--versus`, `w`):** `bkx games.pgn --versus` zeigt die Stellungen, aus denen `new` höchstens 25 % oder mindestens 75 % der Punkte holte; `Enter` springt hin. Andere Namen: `--versus NAME`. Bei zwei Partien je Stellung ist viel Zufall dabei; mehrere Läufe in einer Datei machen es aussagekräftiger.
+
+**Buch gegen Buch (BenchLab):** `bkx alt.bin --sprt neu.bin --engine pfad/zu/sice` prüft beide Bücher und zeigt den SPRT-Befehl; `--start` führt ihn aus. Liegt BenchLab nicht in `~/benchlab`: `--benchlab ORDNER`. Er braucht `fastchess` (siehe BenchLab).
 
 **Prüfen und Säubern:** `.bin`: Sortierung, doppelte Einträge, Gewicht 0. EPD: doppelt, gespiegelt, beendet, illegal, einseitig. PGN wird nur geprüft.
 

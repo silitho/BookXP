@@ -40,11 +40,13 @@ bkx a.bin --stats
 bkx a.bin --check                    # and --clean new.bin
 bkx games.pgn --export book.bin --depth 24 --min-share 2
 bkx a.bin --merge b.bin --export merged.bin
+bkx games.pgn --versus               # openings where "new" scores strikingly
+bkx old.bin --sprt new.bin --engine path/to/sice   # BenchLab match; --start runs it
 bkx a.bin --tune games.pgn --export tuned.bin
 bkx a.bin --eval --engine path/to/sice --movetime 1
 ```
 
-`--stats` and `--gaps` walk from the initial position and say how many games begin elsewhere.
+`--stats` and `--gaps` walk games with their own start position from there and report their number.
 
 Add `--print` to get the result as text instead of the interface.
 

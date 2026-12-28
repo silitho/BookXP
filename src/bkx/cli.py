@@ -6,7 +6,7 @@ import os
 import shlex
 import sys
 
-from . import __version__, analysis, core, engine, tools, web
+from . import __version__, analysis, core, engine, match, tools, web
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,11 +19,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gaps", metavar="PGN", help="Lücken gegenüber Partien suchen")
     parser.add_argument("--stats", action="store_true", help="Statistik")
     parser.add_argument("--depth", type=int, default=analysis.DEPTH, help="Tiefe der Auswertung in Halbzügen")
-    parser.add_argument("--min-games", type=int, default=5, help="Mindestzahl Partien für eine Lücke")
+    parser.add_argument("--min-games", type=int, help="Mindestzahl Partien für eine Lücke (5) oder --versus (2)")
+    parser.add_argument("--versus", nargs="?", const="new", metavar="NAME",
+                        help="Eröffnungen, bei denen diese Engine (Standard: new) auffällig abschneidet")
+    parser.add_argument("--sprt", metavar="NEU.bin", help="SPRT in BenchLab: NEU.bin gegen das geöffnete Buch")
+    parser.add_argument("--benchlab", metavar="ORDNER", help="Ordner von BenchLab (sonst Einstellung, ~/benchlab)")
+    parser.add_argument("--start", action="store_true", dest="run_sprt", help="den SPRT auch starten")
     parser.add_argument("--check", action="store_true", help="auf Fehler prüfen")
     parser.add_argument("--clean", metavar="NEU", help="gesäuberte Kopie schreiben")
     parser.add_argument("--export", metavar="NEU", help="Baum als .bin, .pgn oder .epd schreiben")
-    parser.add_argument("--from", metavar="ZÜGE|FEN", dest="start", help="Export ab dieser Stellung")
+    parser.add_argument("--from", metavar="ZÜGE|FEN", dest="start_from", help="Export ab dieser Stellung")
     parser.add_argument("--min-share", type=float, default=0, help="Züge unter diesem Anteil (%%) nicht exportieren")
     parser.add_argument("--merge", metavar="BUCH", help="zweites .bin-Buch für --export dazurechnen")
     parser.add_argument("--engine", metavar="PFAD", help="UCI-Engine zum Bewerten")
@@ -38,8 +43,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8000, help="Port für --web und --gui")
     parser.add_argument("--version", action="version", version=f"BookXP {__version__}")
     args = parser.parse_args(argv)
-    if args.plain and not (args.compare or args.gaps or args.stats or args.check or args.evaluate):
-        parser.error("--print braucht --compare, --gaps, --stats, --check oder --eval")
+    if args.plain and not (args.compare or args.gaps or args.stats or args.check or args.evaluate or args.versus):
+        parser.error("--print braucht --compare, --gaps, --stats, --versus, --check oder --eval")
+    if (args.run_sprt or args.benchlab) and not args.sprt:
+        parser.error("--start und --benchlab brauchen --sprt")
     if (args.merge or args.tune) and not args.export:
         parser.error("--merge und --tune brauchen --export")
     core.use_names(args.names)
@@ -47,6 +54,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.web:
             return serve(args, argv if argv is not None else sys.argv[1:])
         source = core.open_source(args.file, max_ply=args.ply, progress=progress)
+        if args.sprt:
+            other = core.open_source(args.sprt)
+            return match.sprt(source, other, args.engine, args.benchlab, args.run_sprt)
         if args.clean:
             print(tools.clean(source, args.clean))
             return 0
@@ -57,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
             elif args.merge:
                 print(tools.merge(source, core.open_source(args.merge), args.export))
             else:
-                start = core.parse_start(args.start) if args.start else None
+                start = core.parse_start(args.start_from) if args.start_from else None
                 print(tools.export(source, args.export, start, args.depth, args.min_share))
             return 0
         if args.gui or args.window:
@@ -67,9 +77,11 @@ def main(argv: list[str] | None = None) -> int:
         report = None
         if args.gaps:
             games = core.open_source(args.gaps, max_ply=max(args.ply, args.depth), progress=progress)
-            report = analysis.gaps_report(source, games, args.min_games, args.depth)
+            report = analysis.gaps_report(source, games, args.min_games or 5, args.depth)
         elif other:
             report = analysis.compare_report(source, other, args.depth)
+        elif args.versus:
+            report = analysis.versus_report(source, args.versus, args.min_games or analysis.VERSUS_GAMES)
         elif args.stats:
             report = analysis.stats_report(source, args.depth)
         elif args.check:

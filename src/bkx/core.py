@@ -195,7 +195,7 @@ def cache_file(path: Path, max_ply: int) -> Path:
     folder = os.environ.get("BKX_CACHE")
     folder = Path(folder) if folder else Path.home() / ".cache" / "bkx"
     info = path.stat()
-    what = f"1|{path.resolve()}|{info.st_size}|{info.st_mtime_ns}|{max_ply}"
+    what = f"2|{path.resolve()}|{info.st_size}|{info.st_mtime_ns}|{max_ply}"
     return folder / (hashlib.sha1(what.encode()).hexdigest() + ".pickle")
 
 
@@ -248,6 +248,7 @@ class PgnSource(Source):
         self.max_ply = max_ply
         self.games = 0
         self.own_start = 0  # games that do not begin in the initial position
+        self.starts: dict[str, str] = {}  # position key -> FEN of those beginnings
         self.table: dict[str, dict[chess.Move, list[int]]] = {}
         # One node per position: (board, {move text: (move, next node)}).
         # A move that was seen before costs two dictionary lookups; only new
@@ -266,10 +267,10 @@ class PgnSource(Source):
     def _load(self, cache: Path) -> bool:
         try:
             with open(cache, "rb") as handle:
-                self.games, self.own_start, self.table = pickle.load(handle)
+                self.games, self.own_start, self.starts, self.table = pickle.load(handle)
             return True
         except Exception:  # no cache or a damaged one: read the PGN again
-            self.games, self.own_start, self.table = 0, 0, {}
+            self.games, self.own_start, self.starts, self.table = 0, 0, {}, {}
             return False
 
     def _save(self, cache: Path) -> None:
@@ -277,7 +278,7 @@ class PgnSource(Source):
             cache.parent.mkdir(parents=True, exist_ok=True)
             part = cache.with_suffix(".part")
             with open(part, "wb") as handle:
-                pickle.dump((self.games, self.own_start, self.table), handle, pickle.HIGHEST_PROTOCOL)
+                pickle.dump((self.games, self.own_start, self.starts, self.table), handle, pickle.HIGHEST_PROTOCOL)
             part.replace(cache)
         except OSError:
             pass  # the cache is only a shortcut
@@ -297,7 +298,9 @@ class PgnSource(Source):
         self.games += 1
         result = {"1-0": 1, "1/2-1/2": 2, "0-1": 3}.get(headers.get("Result"))
         node = self._node(nodes, start)
-        self.own_start += node[2] != START_KEY
+        if node[2] != START_KEY:
+            self.own_start += 1
+            self.starts.setdefault(node[2], start.fen())
         ply = 0
         for token in mainline_tokens(movetext):
             if ply >= max_ply:
@@ -322,6 +325,10 @@ class PgnSource(Source):
             if result:
                 stats[result] += 1
             ply += 1
+
+    def start_boards(self) -> list[chess.Board]:
+        """The initial position and every other position a game begins in."""
+        return [chess.Board(), *(chess.Board(fen) for fen in self.starts.values())]
 
     def moves(self, board):
         found = self.table.get(key(board), {})

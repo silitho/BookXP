@@ -195,7 +195,7 @@ def export(source: core.Source, target, start: chess.Board | None = None,
     if suffix not in (".bin", ".pgn", ".epd"):
         raise core.BookError("Export geht nach .bin, .pgn oder .epd.")
     start = (start or chess.Board()).copy(stack=False)
-    walk = analysis.Walk([_Filtered(source, min_share)], depth + 1, start=start)
+    walk = analysis.Walk([_Filtered(source, min_share)], depth + 1, starts=[start])
     visited = []
     for board, (moves,) in walk:
         visited.append((board, moves if len(board.move_stack) < depth else []))

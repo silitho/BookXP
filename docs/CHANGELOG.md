@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (28.12.2026)
+
+- Statistics and gaps now also walk from the start positions of the games, for example games from SPRT matches.
+- New: `--versus` (key `w`) lists the openings from which one engine version (default `new`) scored strikingly well or badly.
+- New: `--sprt NEW.bin` checks both books and prepares a BenchLab SPRT match, new book against old; `--start` runs it.
+
 ## 0.6.0 (28.12.2026)
 
 Opening names are shown in German. English stays available: setting `s`, or `--names en`. The search finds both languages.

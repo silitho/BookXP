@@ -40,11 +40,13 @@ bkx a.bin --stats
 bkx a.bin --check                    # und --clean neu.bin
 bkx partien.pgn --export buch.bin --depth 24 --min-share 2
 bkx a.bin --merge b.bin --export zusammen.bin
+bkx partien.pgn --versus             # wo schneidet „new“ auffällig ab
+bkx alt.bin --sprt neu.bin --engine pfad/zu/sice   # BenchLab-Match; --start führt es aus
 bkx a.bin --tune partien.pgn --export neu.bin
 bkx a.bin --eval --engine pfad/zu/sice --movetime 1
 ```
 
-`--stats` und `--gaps` gehen von der Grundstellung aus und melden, wie viele Partien woanders beginnen.
+`--stats` und `--gaps` werten Partien mit eigener Startstellung ab dieser aus und melden ihre Zahl.
 
 Mit `--print` kommt das Ergebnis als Text statt in der Oberfläche.
 

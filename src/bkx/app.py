@@ -212,6 +212,7 @@ Tab      zwischen den Bereichen wechseln
 v        mit zweitem Buch vergleichen
 l        Lücken gegenüber PGN
 i        Statistik
+w        Versionen: wo schneidet new auffällig ab (PGN)
 p        prüfen
 c        gesäuberte Kopie schreiben
 e        Baum ab hier exportieren
@@ -248,7 +249,7 @@ class BkxApp(App):
     .dialog { width: 90%; height: 80%; border: round $accent; background: $surface; padding: 0 1; }
     .small { width: 44; height: 11; }
     .ask { height: 7; }
-    .keys { width: 52; height: 19; overflow-y: auto; }
+    .keys { width: 56; height: 20; overflow-y: auto; }
     """
     BINDINGS = [
         Binding("right", "play", "Ausführen", priority=True, show=False),
@@ -258,6 +259,7 @@ class BkxApp(App):
         Binding("v", "compare", "Vergleich"),
         Binding("l", "gaps", "Lücken"),
         Binding("i", "stats", "Statistik", show=False),
+        Binding("w", "versus", "Versionen", show=False),
         Binding("p", "check", "Prüfen"),
         Binding("c", "clean", "Säubern", show=False),
         Binding("e", "export", "Export", show=False),
@@ -532,6 +534,14 @@ class BkxApp(App):
     def action_stats(self) -> None:
         self.open_report(analysis.stats_report(self.source))
 
+    def action_versus(self) -> None:
+        try:
+            report = analysis.versus_report(self.source)
+        except core.BookError as error:
+            self.notify(str(error), severity="error")
+            return
+        self.open_report(report)
+
     def action_check(self) -> None:
         self.open_report(tools.check_report(self.source))
 
@@ -614,6 +624,6 @@ class BkxApp(App):
 
     def check_action(self, action: str, parameters) -> bool:
         # the keys of the main view must not fire while a dialog is open
-        if action in ("play", "back", "start", "search", "settings", "compare", "gaps", "stats", "check", "clean", "export", "engine", "drill", "keys"):
+        if action in ("play", "back", "start", "search", "settings", "compare", "gaps", "stats", "check", "clean", "export", "engine", "drill", "keys", "versus"):
             return not isinstance(self.screen, ModalScreen)
         return True

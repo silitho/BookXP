@@ -63,7 +63,7 @@ Jeder Treffer zeigt ECO, Name, Züge und ob die Stellung in der Datei vorkommt (
 
 ## 8. Vergleich, Lücken, Statistik
 
-Alle drei laufen die Stellungen ab der Grundstellung entlang der Züge des Buchs ab, jede Stellung einmal (Zugumstellungen), höchstens `--depth` Halbzüge (Standard 30) und höchstens 100 000 Stellungen. Wird die Grenze erreicht, steht das im Ergebnis.
+Alle drei laufen die Stellungen ab der Grundstellung (Lücken und Statistik einer PGN auch ab den Startstellungen ihrer Partien) entlang der Züge des Buchs ab, jede Stellung einmal (Zugumstellungen), höchstens `--depth` Halbzüge (Standard 30) und höchstens 100 000 Stellungen. Wird die Grenze erreicht, steht das im Ergebnis.
 
 ### Vergleich (`--compare B`, Taste `v`)
 
@@ -86,9 +86,16 @@ Alle drei laufen die Stellungen ab der Grundstellung entlang der Züge des Buchs
 
 ### Ausgabe
 
-- Beginnen Partien der ausgewerteten PGN nicht in der Grundstellung (FEN-Kopf), nennen Lücken und Statistik in einer zweiten Titelzeile ihre Zahl. Sie zählen nur, soweit ihre Stellungen beim Ablaufen erreicht werden. Ein FEN-Kopf mit der Grundstellung zählt nicht dazu.
+- Beginnen Partien der ausgewerteten PGN nicht in der Grundstellung (FEN-Kopf), werden sie ab ihrer Startstellung mit ausgewertet; die Tiefe zählt ab dort. Lücken und Statistik nennen in einer zweiten Titelzeile ihre Zahl. Ein FEN-Kopf mit der Grundstellung zählt nicht dazu. In der Liste steht bei solchen Stellungen „ab“ und die Startstellung.
 - `--print` schreibt das Ergebnis als Text und öffnet keine Oberfläche.
 - In der Oberfläche ist es eine Liste; `Enter` springt zur Stellung.
+
+### Zwei Engine-Versionen (`PARTIEN.pgn --versus [NAME]`, Taste `w`)
+
+- Wertet Partien mit Ergebnis aus, in denen genau eine Seite NAME heißt (Standard `new`, wie in BenchLab). Gibt es keine, nennt die Meldung die Namen in der Datei.
+- Gruppiert wird nach der Startstellung der Partie (Name, falls bekannt, sonst FEN); beginnt sie in der Grundstellung, nach der letzten benannten Stellung der ersten 30 Halbzüge.
+- Aufgelistet werden Gruppen ab `--min-games` Partien (Standard 2), in denen NAME höchstens 25 % oder mindestens 75 % der Punkte holt, die schwächsten zuerst. Der Titel nennt das Gesamtergebnis.
+- Wenige Partien je Stellung sind stark vom Zufall abhängig.
 
 ## 9. Prüfen und Säubern
 
@@ -157,3 +164,12 @@ Jeder Befund nennt die Art und die Stelle (Zeile, Eintrag oder Partie, ab 1 gez�
 - `--window` zeigt dieselbe Seite in einem eigenen Fenster (braucht pywebview).
 - Antwortet auf dem Port schon ein anderes Programm, starten `--gui`, `--window` und `--web` nicht: Meldung in einem Satz, Rückgabewert 2. Das gilt auch, wenn es auf allen Adressen lauscht.
 - Die Seite liest nur. Anfragen mit fremdem `Host`-Kopf werden abgewiesen.
+
+## 17. SPRT: neues gegen altes Buch in BenchLab
+
+`bkx ALT.bin --sprt NEU.bin --engine PFAD [--benchlab ORDNER] [--start]`
+
+- Beide Bücher werden geprüft. Ist eines nicht sortiert oder hat doppelte Einträge, bricht BookXP ab.
+- BookXP gibt den Befehl für `sprt/sprt.py` von BenchLab aus: dieselbe Engine auf beiden Seiten, `new` mit NEU.bin, `base` mit ALT.bin (UCI-Optionen `OwnBook` und `MainBookFile`, wie bei SiCE). Einzige Startstellung ist die Grundstellung; sie steht in `NEU-start.epd` neben NEU.bin.
+- Mit `--start` wird der Befehl ausgeführt. BenchLab legt den Lauf im aktuellen Ordner an.
+- BenchLab wird gesucht: `--benchlab`, sonst die Einstellung `benchlab`, sonst `~/benchlab`.
