@@ -55,13 +55,23 @@ class Engine:
         info = self.engine.analyse(board, self.limit, root_moves=roots, game=object())
         return info["score"].pov(board.turn)
 
-    def evaluate(self, board: chess.Board, moves: list[chess.Move]) -> dict[chess.Move, Rating]:
+    def stream(self, board: chess.Board, moves: list[chess.Move]):
+        """After each move: the ratings so far. "Weak" may still change."""
         try:
-            scores = {move: self._score(board, [move]) for move in moves}
-            best = max([self._score(board), *scores.values()], key=_centipawns) if moves else None
-        except chess.engine.EngineError as error:
+            best = self._score(board) if moves else None
+            scores = {}
+            for move in moves:
+                scores[move] = self._score(board, [move])
+                best = max(best, scores[move], key=_centipawns)
+                yield {m: Rating(s, _centipawns(best) - _centipawns(s) >= WEAK) for m, s in scores.items()}
+        except (chess.engine.EngineError, TimeoutError) as error:
             raise core.BookError(tr("Engine error: {error}", error=error)) from error
-        return {m: Rating(s, _centipawns(best) - _centipawns(s) >= WEAK) for m, s in scores.items()}
+
+    def evaluate(self, board: chess.Board, moves: list[chess.Move]) -> dict[chess.Move, Rating]:
+        ratings = {}
+        for ratings in self.stream(board, moves):
+            pass
+        return ratings
 
 
 def _centipawns(score) -> int:

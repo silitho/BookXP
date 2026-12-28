@@ -65,16 +65,22 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 "use strict";
 const PIECES = {"p": "<path d=\"M31 79c2-12 11-16 12-28h14c1 12 10 16 12 28z\"/><circle cx=\"50\" cy=\"38\" r=\"14\"/><path d=\"M24 88h52v-9H24z\"/>", "r": "<path d=\"M32 79l4-39h28l4 39zM28 18h11v8h6v-8h10v8h6v-8h11v22H28z\"/><path d=\"M24 88h52v-9H24z\"/>", "n": "<path d=\"M30 79c0-20 17-25 17-38-8 6-15 13-22 11-6-2-5-9-1-14l15-19 3-9 8 8c20 3 27 24 25 61z\"/><circle class=\"e\" cx=\"42\" cy=\"31\" r=\"3\"/><path d=\"M24 88h52v-9H24z\"/>", "b": "<path d=\"M31 79c1-9 9-12 10-19-9-9-9-24 9-40 18 16 18 31 9 40 1 7 9 10 10 19z\"/><circle cx=\"50\" cy=\"15\" r=\"6\"/><path class=\"l\" d=\"M50 34v16M42 42h16\"/><path d=\"M24 88h52v-9H24z\"/>", "q": "<path d=\"M30 79l-10-46 15 17 2-27 13 23 13-23 2 27 15-17-10 46z\"/><circle cx=\"19\" cy=\"29\" r=\"5\"/><circle cx=\"37\" cy=\"18\" r=\"5\"/><circle cx=\"63\" cy=\"18\" r=\"5\"/><circle cx=\"81\" cy=\"29\" r=\"5\"/><path d=\"M24 88h52v-9H24z\"/>", "k": "<path d=\"M31 79C12 58 22 38 42 44l8 8 8-8c20-6 30 14 11 35z\"/><path d=\"M46 10h8v8h8v8h-8v18h-8V26h-8v-8h8z\"/><path d=\"M24 88h52v-9H24z\"/>"};
 const $ = id => document.getElementById(id);
-let info, last, fen = "", moves = [], ratings = null, drill = null, shown = 0, flipped = false;
+let info, last, fen = "", moves = [], ratings = null, drill = null, shown = 0, flipped = false, thinking = null;
 const tr = text => info.text[text] || text;
 
 function el(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
-async function api(path, params) {
+async function request(path, params, signal) {
   let r;
-  try { r = await fetch(path + "?" + new URLSearchParams(params || {})); }
+  try { r = await fetch(path + "?" + new URLSearchParams(params || {}), {signal: signal}); }
   catch (error) { throw new Error(info ? tr("No connection to BookXP. Is it still running? Then reload the page.") : "No connection to BookXP. Is it still running? Then reload the page."); }
   if (!r.ok) throw new Error((await r.json()).error);
-  return r.json();
+  return r;
+}
+const api = async (path, params) => (await request(path, params)).json();
+// the board changes: what is still being computed is not wanted any more
+function moveOn() {
+  shown++;
+  if (thinking) thinking.abort();
 }
 function drawBoard(p) {
   const board = $("board"), cells = [];
@@ -131,7 +137,7 @@ function drawPosition(p) {
   $("name").textContent = p.name; $("line").textContent = p.line; $("turn").textContent = p.turn;
 }
 async function show() {
-  ratings = null; shown++;
+  ratings = null; moveOn();
   $("message").textContent = "";
   const p = await api("/api/position", {fen: fen, moves: moves.join(",")});
   drawPosition(p);
@@ -152,13 +158,21 @@ function table(p) {
                                       : [m.san, m.percent + "", m.weight + "", bar];
     if (info.other) cells.splice(1, epd ? 0 : 1, share(m.percent), share(m.b));
     if (ratings) {
-      const rating = ratings[m.uci], text = el("span", rating ? rating.text + (rating.weak ? " ?" : "") : "");
-      if (rating && rating.weak) text.className = "weak";
+      const text = el("span");
+      text.dataset.uci = m.uci;
       cells.splice(1, 0, text);
     }
     return row(cells, () => { moves.push(m.uci); show(); });
   }));
+  fillRatings();
   $("empty").textContent = p.moves.length ? "" : tr("No moves.");
+}
+function fillRatings() {
+  for (const text of $("rows").querySelectorAll("[data-uci]")) {
+    const rating = ratings && ratings[text.dataset.uci];
+    text.textContent = rating ? rating.text + (rating.weak ? " ?" : "") : "";
+    text.className = rating && rating.weak ? "weak" : "";
+  }
 }
 $("help").addEventListener("click", () => $("helpbox").showModal());
 document.addEventListener("keydown", e => {
@@ -177,14 +191,30 @@ $("start").addEventListener("click", () => { fen = ""; moves = []; show(); });
 $("back").addEventListener("click", () => { moves.pop(); show(); });
 $("showarrows").addEventListener("change", () => drawArrows(last));
 $("rate").addEventListener("click", async () => {
-  const at = ++shown;
+  moveOn();
+  const at = shown;
   $("rate").disabled = true;
   $("message").textContent = tr("The engine is thinking …");
+  thinking = new AbortController();
   try {
-    const reply = await api("/api/rate", {fen: fen, moves: moves.join(",")});
-    // not if the board has moved on meanwhile
-    if (at === shown) { ratings = reply.ratings; $("message").textContent = ""; table(last); }
+    const reply = await request("/api/rate", {fen: fen, moves: moves.join(",")}, thinking.signal);
+    ratings = {}; table(last);
+    const reader = reply.body.getReader(), decoder = new TextDecoder();
+    for (let text = "";;) {
+      const part = await reader.read();
+      if (part.done || at !== shown) break;
+      const lines = (text + decoder.decode(part.value, {stream: true})).split("\n");
+      text = lines.pop();
+      for (const line of lines) {
+        const data = JSON.parse(line);
+        if (data.error) throw new Error(data.error);
+        ratings = data.ratings;
+      }
+      fillRatings();
+    }
+    if (at === shown) $("message").textContent = "";
   } catch (error) {
+    // not if the board has moved on meanwhile
     if (at === shown) $("message").textContent = error.message;
   }
   $("rate").disabled = false;
@@ -208,7 +238,7 @@ $("practise").addEventListener("click", async () => {
   if (drill) { drill = null; practising(false); return show(); }
   try {
     const p = await api("/api/drill/start", {fen: fen, moves: moves.join(",")});
-    shown++;
+    moveOn();
     $("message").textContent = "";
     $("arrows").replaceChildren();
     $("answer").value = "";
@@ -226,7 +256,7 @@ $("try").addEventListener("submit", async e => {
   } catch (error) { $("feedback").textContent = error.message; }
 });
 $("diff").addEventListener("click", async () => {
-  ratings = null; shown++;
+  ratings = null; moveOn();
   $("message").textContent = "";
   $("empty").textContent = tr("Comparing …");
   const d = await api("/api/compare");
@@ -242,7 +272,7 @@ $("search").addEventListener("submit", async e => {
   e.preventDefault();
   const q = $("q").value.trim();
   if (!q) return show();
-  ratings = null; shown++;
+  ratings = null; moveOn();
   $("message").textContent = "";
   const hits = await api("/api/search", {q: q});
   head(["ECO", tr("Name"), tr("Moves"), tr("in file")]);

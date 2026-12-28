@@ -65,7 +65,7 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--min-share", type=float, default=0, help=tr("do not export moves below this share (%%)"))
     parser.add_argument("--merge", metavar=tr("BOOK"), help=tr("second .bin book to add for --export"))
     parser.add_argument("--engine", metavar=tr("PATH"), help=tr("UCI engine for rating"))
-    parser.add_argument("--movetime", type=float, default=0.5, help=tr("seconds per move for the engine"))
+    parser.add_argument("--movetime", type=float, help=tr("seconds per move for the engine (default 0.5, graphical view 0.2)"))
     parser.add_argument("--eval", action="store_true", dest="evaluate", help=tr("find weak book moves"))
     parser.add_argument("--positions", type=int, default=100, help=tr("positions for --eval"))
     parser.add_argument("--tune", metavar="PGN", help=tr("adjust weights from games, with --export"))
@@ -110,7 +110,7 @@ def run(args: argparse.Namespace, argv: list[str] | None) -> int:
         if args.gui or args.window:
             other = core.open_source(args.compare, max_ply=args.ply) if args.compare else None
             web.serve(source, args.port, args.theme, args.window, other, args.depth,
-                      [args.engine] if args.engine else None, args.movetime)
+                      [args.engine] if args.engine else None, args.movetime or web.MOVETIME)
             return 0
         other = core.open_source(args.compare, max_ply=args.ply) if args.compare else None
         report = None
@@ -126,7 +126,7 @@ def run(args: argparse.Namespace, argv: list[str] | None) -> int:
         elif args.check:
             report = tools.check_report(source)
         elif args.evaluate:
-            report = engine.eval_report(source, engine.command(args.engine), args.movetime, args.positions)
+            report = engine.eval_report(source, engine.command(args.engine), args.movetime or 0.5, args.positions)
     except core.BookError as error:
         print(f"bkx: {error}", file=sys.stderr)
         return 2
@@ -143,7 +143,7 @@ def run(args: argparse.Namespace, argv: list[str] | None) -> int:
         return 0
     from .app import BkxApp
 
-    BkxApp(source, args.theme, other=other, report=report, movetime=args.movetime,
+    BkxApp(source, args.theme, other=other, report=report, movetime=args.movetime or 0.5,
            engine_command=[args.engine] if args.engine else None).run()
     return 0
 

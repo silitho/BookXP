@@ -10,7 +10,7 @@ from pathlib import Path
 import chess
 import pytest
 
-from bkx import core, web
+from bkx import cli, core, web
 from test_core import after, make_bin
 
 FAKE = [sys.executable, str(Path(__file__).parent / "fake_engine.py")]
@@ -37,7 +37,7 @@ def start(tmp_path):
             except urllib.error.HTTPError as error:
                 return error.code, error.read().decode()
 
-        return lambda *a, **k: (lambda code, body: (code, json.loads(body) if body.startswith("{") else body))(*get(*a, **k))
+        return lambda *a, **k: (lambda code, body: (code, json.loads(body) if body.startswith("{") and body.count("\n") < 2 else body))(*get(*a, **k))
 
     yield run
     for httpd in servers:
@@ -49,7 +49,36 @@ def test_rate(start):
     api = start(engine_command=FAKE, movetime=0.01)
     code, reply = api("/api/rate")
     assert code == 200
-    assert reply["ratings"] == {"e2e4": {"text": "+0.30", "weak": False}, "g2g4": {"text": "-0.90", "weak": True}}
+    lines = [json.loads(line) for line in str(reply).splitlines()] if isinstance(reply, str) else [reply]
+    # one line per finished move, each with all ratings so far
+    assert [list(line["ratings"]) for line in lines] == [["e2e4"], ["e2e4", "g2g4"]]
+    assert lines[-1]["ratings"] == {"e2e4": {"text": "+0.30", "weak": False}, "g2g4": {"text": "-0.90", "weak": True}}
+
+
+def test_rate_arrives_move_by_move(tmp_path):
+    """The first rating is there before the engine has finished the last one."""
+    source = core.open_source(make_bin(tmp_path / "b.bin", [
+        (chess.Board(), "e2e4", 10), (chess.Board(), "g2g4", 5), (chess.Board(), "d2d4", 1)]))
+    httpd = web.make_server(source, 0, engine_command=FAKE, movetime=0.01)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_address[1]}/api/rate") as reply:
+            assert reply.headers["Content-Length"] is None
+            assert list(json.loads(reply.readline())["ratings"]) == ["e2e4"]
+            assert len(reply.read().splitlines()) == 2
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_default_thinking_time(tmp_path, monkeypatch):
+    """SPEC 16: 0.2 s per move in the graphical view, 0.5 elsewhere, --movetime wins."""
+    path = make_bin(tmp_path / "c.bin", [(chess.Board(), "e2e4", 1)])
+    seen = []
+    monkeypatch.setattr(web, "serve", lambda *args: seen.append(args[7]))
+    cli.main([str(path), "--gui"])
+    cli.main([str(path), "--gui", "--movetime", "1"])
+    assert seen == [0.2, 1.0]
 
 
 def test_rate_without_book_move(start):

@@ -308,8 +308,8 @@ GERMAN = {
         'PFAD',
     'UCI engine for rating':
         'UCI-Engine zum Bewerten',
-    'seconds per move for the engine':
-        'Bedenkzeit je Zug in Sekunden',
+    'seconds per move for the engine (default 0.5, graphical view 0.2)':
+        'Bedenkzeit je Zug in Sekunden (Standard 0,5, grafische Ansicht 0,2)',
     'find weak book moves':
         'schwache Buchzüge suchen',
     'positions for --eval':

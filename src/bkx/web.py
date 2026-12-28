@@ -34,6 +34,7 @@ PAGE_TEXT = HELP + ("Differences", "Arrows", "Start position", "Back", "Board co
              " (stopped at the position limit)", "Name", "Moves", "in file", "yes", "no", "No hits.",
              "W / D / B", "Engine", "Practise", "End practice", "The engine is thinking …",
              "Your move, then Enter (empty: show the book moves)")
+MOVETIME = 0.2  # seconds per move; the page shows each rating at once
 DRILLS = 20  # practice runs kept at once, one per open page
 THEME_NAMES = {"blau": "Blue", "holz": "Wood", "gruen": "Green", "grau": "Gray"}
 
@@ -81,11 +82,12 @@ def book_moves(source: core.Source, board: chess.Board) -> list[chess.Move]:
     return moves
 
 
-def rate(source: core.Source, board: chess.Board, command: list[str] | None, movetime: float) -> dict:
+def rate(source: core.Source, board: chess.Board, command: list[str] | None, movetime: float):
+    """Yields all ratings so far, once after each move."""
     moves = book_moves(source, board)
     with engine.Engine(command or engine.command(None), movetime) as running:
-        ratings = running.evaluate(board, moves)
-    return {"ratings": {m.uci(): {"text": r.text, "weak": r.weak} for m, r in ratings.items()}}
+        for ratings in running.stream(board, moves):
+            yield {"ratings": {m.uci(): {"text": r.text, "weak": r.weak} for m, r in ratings.items()}}
 
 
 def answer(drill: engine.Drill, text: str) -> str:
@@ -120,7 +122,7 @@ def differences(a: core.Source, b: core.Source, depth: int = analysis.DEPTH) -> 
 
 def make_server(source: core.Source, port: int, theme: str | None = None,
                 other: core.Source | None = None, depth: int = analysis.DEPTH,
-                engine_command: list[str] | None = None, movetime: float = 0.5) -> ThreadingHTTPServer:
+                engine_command: list[str] | None = None, movetime: float = MOVETIME) -> ThreadingHTTPServer:
     drills: dict[str, engine.Drill] = {}
     drilling, rating = threading.Lock(), threading.Lock()  # one engine at a time
     def texts() -> tuple[core.Openings, dict]:
@@ -146,6 +148,22 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
+
+        def stream(self, first, rest):
+            """One JSON line per result, as they come; the end of the answer closes it."""
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            try:
+                self.wfile.write(json.dumps(first).encode() + b"\n")
+                try:
+                    for result in rest:
+                        self.wfile.write(json.dumps(result).encode() + b"\n")
+                except core.BookError as error:
+                    self.wfile.write(json.dumps({"error": str(error)}).encode() + b"\n")
+            except ConnectionError:
+                pass  # the page has moved on
 
         def do_GET(self):
             nonlocal openings, info
@@ -180,7 +198,11 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
                 if url.path == "/api/rate":
                     board = board_at(query.get("moves", ""), query.get("fen", ""))
                     with rating:
-                        return self.send(200, rate(source, board, engine_command, movetime))
+                        results = rate(source, board, engine_command, movetime)
+                        try:  # what fails at the start still gets its status code
+                            return self.stream(next(results), results)
+                        finally:
+                            results.close()  # stops the engine
                 if url.path == "/api/drill/start":
                     board = board_at(query.get("moves", ""), query.get("fen", ""))
                     book_moves(source, board)
@@ -229,7 +251,7 @@ def check_port(port: int) -> None:
 
 def serve(source: core.Source, port: int, theme: str | None = None, window: bool = False,
           other: core.Source | None = None, depth: int = analysis.DEPTH,
-          engine_command: list[str] | None = None, movetime: float = 0.5) -> None:
+          engine_command: list[str] | None = None, movetime: float = MOVETIME) -> None:
     check_port(port)
     webview = None
     if window:
