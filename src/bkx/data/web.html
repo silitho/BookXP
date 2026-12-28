@@ -8,7 +8,7 @@
 :root{--light:#7d98ad;--dark:#4f6b83;--last:#8a7a2e}
 body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#141414;color:#e4e4e4}
 header{padding:10px 16px;background:#242f38;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-header b{font-size:18px}#info{color:#b8c4cc;margin-right:auto}
+header b{font-size:18px}header small{font-size:13px;font-weight:400;color:#b8c4cc}#info{color:#b8c4cc;margin-right:auto}
 main{display:flex;flex-wrap:wrap;gap:20px;padding:16px;align-items:flex-start}
 #left{flex:1 1 320px;max-width:520px}#right{flex:1 1 320px;min-width:0}
 #frame{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;color:#b8c4cc;font-size:13px;line-height:1.2}
@@ -29,7 +29,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 </style>
 </head>
 <body>
-<header><b>BookXP</b><span id="info"></span>
+<header><b>BookXP <small id="version"></small></b><span id="info"></span>
 <button id="diff" hidden>Differences</button><label><input type="checkbox" id="showarrows" checked><span id="arrowlabel">Arrows</span></label>
 <button id="start">Start position</button><button id="back">Back</button><select id="theme" aria-label="Board colour"></select></header>
 <main>
@@ -155,6 +155,8 @@ function theme(name) {
 }
 (async () => {
   info = await api("/api/info");
+  $("version").textContent = info.version;
+  document.title = "BookXP " + info.version;
   $("info").textContent = info.file + " · " + info.kindName + " · " + info.summary;
   if (info.other) {
     $("info").replaceChildren(el("span", "A: " + info.file), " · ", el("span", "B: " + info.other));

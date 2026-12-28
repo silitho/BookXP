@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import chess
 
-from . import analysis, core, i18n
+from . import __version__, analysis, core, i18n
 from .i18n import tr
 
 PAGE = Path(__file__).parent / "data" / "web.html"
@@ -65,7 +65,7 @@ def differences(a: core.Source, b: core.Source, depth: int = analysis.DEPTH) -> 
 def make_server(source: core.Source, port: int, theme: str | None = None,
                 other: core.Source | None = None, depth: int = analysis.DEPTH) -> ThreadingHTTPServer:
     openings = core.Openings.load()
-    info = {"file": source.path.name, "kind": source.kind, "summary": source.summary(), "kindName": tr(source.kind),
+    info = {"version": __version__, "file": source.path.name, "kind": source.kind, "summary": source.summary(), "kindName": tr(source.kind),
             "theme": theme or core.load_theme(), "themes": core.THEMES,
             "other": other.path.name if other else "",
             "lang": i18n.language(), "themeNames": {key: tr(name) for key, name in THEME_NAMES.items()},
@@ -143,7 +143,7 @@ def serve(source: core.Source, port: int, theme: str | None = None, window: bool
             import threading
 
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
-            webview.create_window("BookXP", url, width=1000, height=760)
+            webview.create_window(f"BookXP {__version__}", url, width=1000, height=760)
             webview.start()
             httpd.shutdown()
         else:

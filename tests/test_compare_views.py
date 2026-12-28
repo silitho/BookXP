@@ -5,6 +5,7 @@ import threading
 import chess
 import pytest
 
+from bkx import __version__
 from bkx import analysis, cli, core, tools, web
 from test_core import after, make_bin
 from test_jja_web import get
@@ -77,6 +78,8 @@ def test_web_without_second_book(two_books):
     httpd, url = serve(two_books[0])
     try:
         assert json.loads(get(url + "/api/info"))["other"] == ""
+        assert json.loads(get(url + "/api/info"))["version"] == __version__  # SPEC 1
+        assert 'id="version"' in get(url + "/")
         assert "b" not in json.loads(get(url + "/api/position"))["moves"][0]
         with pytest.raises(Exception):
             get(url + "/api/compare")

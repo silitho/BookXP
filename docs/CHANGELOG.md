@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 (28.12.2026)
+
+The version number is shown next to the name: in the header of the terminal interface, in the header of the graphical view and in the title of the browser tab and window.
+
 ## 0.8.2 (28.12.2026)
 
 BookXP now speaks English and German; English is the default.

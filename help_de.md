@@ -1,6 +1,7 @@
 # BookXP: Hilfe
 
 `bkx DATEI` öffnet ein Buch (`.bin`), Partien (`.pgn`) oder Stellungen (`.epd`).
+Im Kopf steht neben dem Namen die Version.
 
 | Taste | Wirkung |
 |---|---|

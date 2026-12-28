@@ -23,6 +23,8 @@ python3 -m venv .venv
 
 The core (`bkx.core`) can be imported without the user interface.
 
+The version number is shown in the header next to the name, and by `bkx --version`.
+
 ## Graphical view
 
 `bkx book.bin --gui` serves a page at http://127.0.0.1:8000 with drawn pieces and board coordinates. `--window` shows it in its own window (`pip install -e ".[window]"`).

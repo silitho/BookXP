@@ -5,6 +5,7 @@ import chess
 import pytest
 from textual.widgets import DataTable, Tree
 
+from bkx import __version__
 from bkx import cli, core, web
 from bkx.app import BkxApp, SearchScreen, SettingsScreen, board_text
 from test_core import PGN, after, make_bin
@@ -168,7 +169,7 @@ def test_check_and_export_keys(tmp_path):
 
 def test_visible_name(source, capsys):
     """SPEC 1: the visible name is BookXP, the command is bkx."""
-    assert BkxApp(source).title == "BookXP"
+    assert BkxApp(source).title == f"BookXP {__version__}"
     with pytest.raises(SystemExit):
         cli.main(["--version"])
     assert capsys.readouterr().out.startswith("BookXP ")

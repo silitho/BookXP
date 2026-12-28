@@ -4,7 +4,7 @@ BookXP (Book Explorer) zeigt Schach-Eröffnungsbücher im Terminal an. BookXP ä
 
 ## 1. Aufruf
 
-- Der sichtbare Name ist BookXP: im Kopf der Terminal-Oberfläche, im Titel von `--web`, `--gui` und `--window` und bei `--version`. Der Befehl heißt `bkx`, alles klein.
+- Der sichtbare Name ist BookXP: im Kopf der Terminal-Oberfläche, im Titel von `--web`, `--gui` und `--window` und bei `--version`. Daneben steht überall die Versionsnummer („BookXP 0.8.3“): im Kopf der Terminal-Oberfläche (damit auch bei `--web`), im Kopf der Seite bei `--gui` und `--window` und im Titel von Browser-Tab und Fenster. Der Befehl heißt `bkx`, alles klein.
 - `bkx DATEI` öffnet die Datei; `bookx` ist ein zweiter Name für denselben Befehl.
 - Die Endung bestimmt das Format: `.bin` (Polyglot), `.pgn`, `.epd` (Groß- und Kleinschreibung egal).
 - Fehlende Datei, unbekannte Endung oder kaputte `.bin` (Größe kein Vielfaches von 16 Byte): Fehlermeldung in einem Satz, Rückgabewert 2.

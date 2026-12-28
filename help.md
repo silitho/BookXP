@@ -1,6 +1,7 @@
 # BookXP: Help
 
 `bkx FILE` opens a book (`.bin`), games (`.pgn`) or positions (`.epd`).
+The header shows the version next to the name.
 
 | Key | Effect |
 |---|---|

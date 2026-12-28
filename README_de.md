@@ -23,6 +23,8 @@ python3 -m venv .venv
 
 Der Kern (`bkx.core`) lässt sich ohne Oberfläche importieren.
 
+Die Versionsnummer steht im Kopf neben dem Namen und wird mit `bkx --version` ausgegeben.
+
 ## Grafische Ansicht
 
 `bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren und Feldkoordinaten. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`).

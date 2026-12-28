@@ -148,5 +148,5 @@ def serve(args, argv) -> int:
             rest.append(arg)
     module = [] if getattr(sys, "frozen", False) else ["-m", "bkx"]
     command = [sys.executable, *module, *rest]
-    Server(shlex.join(command), host="127.0.0.1", port=args.port, title="BookXP").serve()
+    Server(shlex.join(command), host="127.0.0.1", port=args.port, title=f"BookXP {__version__}").serve()
     return 0

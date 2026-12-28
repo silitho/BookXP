@@ -14,6 +14,7 @@ from textual.screen import ModalScreen
 from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, Tree
 from textual.widgets.option_list import Option
 
+from . import __version__
 from . import analysis, core, engine, i18n, tools
 from .i18n import tr
 
@@ -244,7 +245,7 @@ class KeysScreen(Dialog):
 
 
 class BkxApp(App):
-    TITLE = "BookXP"
+    TITLE = f"BookXP {__version__}"
     CSS = """
     #main { layout: horizontal; }
     .panel { border: round $primary; border-title-color: $primary; padding: 0 1; }
