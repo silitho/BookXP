@@ -5,6 +5,7 @@
   if (!box) return
   const de = document.documentElement.lang === 'de', base = box.dataset.base, version = '?v=' + box.dataset.v
   const t = (german, english) => de ? german : english
+  let term
   const button = box.querySelector('.go'), note = box.querySelector('.note'), holder = box.querySelector('.term')
   const picture = box.querySelector('.picture')
 
@@ -26,7 +27,7 @@
     const step = text => { note.textContent = text }
     step(t('Lädt die Oberfläche …', 'Loading the interface …'))
     await load(base + 'vendor/xterm.js' + version)
-    const term = new Terminal({
+    term = new Terminal({
       fontSize: 13, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', cursorBlink: false, cols: 100, rows: 34,
       theme: {background: '#121212', foreground: '#e0e0e0'},
     })
@@ -34,8 +35,13 @@
     term.open(holder)
     const screen = holder.querySelector('.xterm-screen')
     screen.append(picture)
-    const cell = () => [screen.offsetWidth / term.cols, screen.offsetHeight / term.rows]
+    let size = [8, 16]
+    const cell = () => {
+      if (screen.offsetWidth) size = [screen.offsetWidth / term.cols, screen.offsetHeight / term.rows]
+      return size
+    }
     const fit = () => {
+      if (!holder.isConnected) return  // another page is shown
       const [width, height] = cell()
       const cols = Math.max(40, Math.floor((holder.clientWidth - 8) / width))
       const rows = Math.max(24, Math.floor((holder.clientHeight - 4) / height))
@@ -88,7 +94,60 @@
     note.textContent = ''
   }
 
-  button.onclick = () => start().catch(error => {
+  // Once started, the program stays: the other pages of the site are then shown in place of this one,
+  // without loading anew, and on the way back the running terminal is put where it belongs.
+  let keeping = false
+  async function visit(url, push) {
+    let page
+    try {
+      const reply = await fetch(url)
+      if (!reply.ok) throw new Error(reply.status)
+      page = new DOMParser().parseFromString(await reply.text(), 'text/html')
+    } catch {
+      location.href = url
+      return
+    }
+    if (push) history.pushState(null, '', url)
+    document.title = page.title
+    const nodes = [...page.body.childNodes].map(node => document.adoptNode(node))
+    document.body.replaceChildren(...nodes)
+    const place = document.getElementById('demo')
+    if (place) {
+      place.replaceWith(box)
+      term.refresh(0, term.rows - 1)
+      dispatchEvent(new Event('resize'))
+    }
+    const hash = new URL(url, location.href).hash
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView({behavior: 'instant'})
+    else scrollTo({top: 0, behavior: 'instant'})
+  }
+  function keep() {
+    if (keeping) return
+    keeping = true
+    const folder = url => url.pathname.slice(0, url.pathname.lastIndexOf('/') + 1)
+    const home = folder(new URL(location.href))
+    // pages of this language only: the other language starts the program in that language
+    const ours = url => url.origin === location.origin && folder(url) === home && /(\.html|\/)$/.test(url.pathname)
+    let shown = location.pathname
+    addEventListener('click', event => {
+      const link = event.target.closest?.('a[href]')
+      if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || link.target) return
+      const url = new URL(link.href)
+      if (!ours(url) || (url.pathname === location.pathname && url.hash)) return
+      event.preventDefault()
+      shown = url.pathname
+      visit(url.href, true)
+    })
+    addEventListener('popstate', () => {
+      if (location.pathname === shown) return  // only the anchor changed
+      shown = location.pathname
+      if (ours(new URL(location.href))) visit(location.href, false)
+      else location.reload()
+    })
+  }
+
+  button.onclick = () => start().then(keep).catch(error => {
     console.error(error)
     box.classList.remove('running')
     note.textContent = t('BookXP ließ sich in diesem Browser nicht starten.', 'BookXP could not be started in this browser.')

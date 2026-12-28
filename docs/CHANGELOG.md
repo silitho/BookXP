@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.26 (28.12.2026)
+
+Website only: the started program on the home page stays when you visit the other pages and come back.
+
 ## 0.10.25 (28.12.2026)
 
 Website only: changed files get a new address, so that browsers do not show a new page with an old stylesheet after an update.
