@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2 (28.12.2026)
+
+Help in the application: the graphical view has a button “Help” (also key `?`). In the terminal interface “? Help” comes first in the key line, also lists `?` and `Ctrl+P` and scrolls on small windows.
+
 ## 0.10.1 (28.12.2026)
 
 In the graphical view the board colour is chosen with a button like the others, with a colour square and the name; it works with the keyboard.

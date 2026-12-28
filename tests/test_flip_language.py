@@ -4,7 +4,7 @@ import pytest
 from textual.command import CommandPalette
 from textual.widgets import Static
 
-from bkx import cli, core, web
+from bkx import cli, core, i18n, web
 from bkx.app import BkxApp, DrillScreen, KeysScreen, board_text
 from test_app import run
 from test_core import after, make_bin
@@ -110,3 +110,67 @@ def test_web_colour_button():
     page = web.PAGE.read_text(encoding="utf-8")
     assert "<select" not in page
     assert 'id="theme"' in page and 'aria-haspopup="listbox"' in page and "Escape" in page
+
+
+@pytest.mark.parametrize("language,label", [("en", "Help"), ("de", "Hilfe")])
+def test_help_in_terminal(book, language, label):
+    """SPEC 5: help is visible in the key line at 80x24 and can be read to the end."""
+    core.use_language(language)
+    app = BkxApp(book)
+
+    def screen():
+        return [strip.text for strip in app.screen._compositor.render_strips()]
+
+    async def script(pilot):
+        assert f"? {label}" in screen()[-1]
+        await pilot.press("question_mark")
+        await pilot.pause()
+        assert isinstance(app.screen, KeysScreen)
+        top = "\n".join(screen())
+        assert "Ctrl+P" in top or (await pilot.press(*["down"] * 40)) is None
+        await pilot.press(*["down"] * 40)
+        await pilot.pause()
+        assert "Ctrl+P" in "\n".join(screen())  # the last line
+        await pilot.press("escape")
+        assert not isinstance(app.screen, KeysScreen)
+
+    run(app, script, size=(80, 24))
+
+
+def test_web_help():
+    """SPEC 16: the page has a help button, the key ? and German words for all of it."""
+    page = web.PAGE.read_text(encoding="utf-8")
+    assert 'id="help"' in page and "<dialog" in page and '"?"' in page
+    assert set(web.PAGE_TEXT) <= set(i18n.GERMAN)
+
+
+@pytest.mark.parametrize("language,label", [("en", "Help"), ("de", "Hilfe")])
+def test_help_in_terminal(book, language, label):
+    """SPEC 5: help is visible in the key line at 80x24 and can be read to the end."""
+    core.use_language(language)
+    app = BkxApp(book)
+
+    def screen():
+        return [strip.text for strip in app.screen._compositor.render_strips()]
+
+    async def script(pilot):
+        assert f"? {label}" in screen()[-1]
+        await pilot.press("question_mark")
+        await pilot.pause()
+        assert isinstance(app.screen, KeysScreen)
+        top = "\n".join(screen())
+        assert "Ctrl+P" in top or (await pilot.press(*["down"] * 40)) is None
+        await pilot.press(*["down"] * 40)
+        await pilot.pause()
+        assert "Ctrl+P" in "\n".join(screen())  # the last line
+        await pilot.press("escape")
+        assert not isinstance(app.screen, KeysScreen)
+
+    run(app, script, size=(80, 24))
+
+
+def test_web_help():
+    """SPEC 16: the page has a help button, the key ? and German words for all of it."""
+    page = web.PAGE.read_text(encoding="utf-8")
+    assert 'id="help"' in page and "<dialog" in page and '"?"' in page
+    assert set(web.PAGE_TEXT) <= set(i18n.GERMAN)

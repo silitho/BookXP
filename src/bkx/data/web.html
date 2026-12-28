@@ -16,6 +16,7 @@ main{display:flex;flex-wrap:wrap;gap:20px;padding:16px;align-items:flex-start}
 #files{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);text-align:center}
 #board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:4px;overflow:hidden}
 #board div{aspect-ratio:1;background:var(--light)}#board div.d{background:var(--dark)}#board div.m{background:var(--last)}
+dialog{max-width:560px;background:#1e1e1e;color:inherit;border:1px solid #555;border-radius:8px}dialog::backdrop{background:#000a}dialog li{margin-bottom:6px}dialog h2{margin:0;font-size:18px}
 #themebox{position:relative;display:flex}
 #themes{position:absolute;top:calc(100% + 4px);right:0;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:100%;padding:4px;background:#1e1e1e;border:1px solid #555;border-radius:6px}
 #themes button{border-color:transparent;text-align:left;white-space:nowrap}#themes button:hover,#themes button:focus{background:#0a5a9c}
@@ -40,7 +41,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 <button id="diff" hidden>Differences</button><label><input type="checkbox" id="showarrows" checked><span id="arrowlabel">Arrows</span></label>
 <button id="rate">Engine</button><button id="practise">Practise</button>
 <button id="flip" aria-pressed="false">Flip board</button>
+<button id="help" aria-haspopup="dialog">Help</button>
 <button id="start">Start position</button><button id="back">Back</button><span id="themebox"><button id="theme" aria-haspopup="listbox" aria-expanded="false"><span class="swatch" id="swatch"></span><span id="themename"></span> ▾</button><span id="themes" role="listbox" hidden></span></span></header>
+<dialog id="helpbox" aria-labelledby="helptitle"><h2 id="helptitle">Help</h2><ul id="helplist"></ul><form method="dialog"><button id="close">Close</button></form></dialog>
 <main>
 <section id="left"><div id="frame"><div id="ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
 <div id="wrap"><div id="board" role="img" aria-label="Board with the shown position"></div>
@@ -155,6 +158,10 @@ function table(p) {
   }));
   $("empty").textContent = p.moves.length ? "" : tr("No moves.");
 }
+$("help").addEventListener("click", () => $("helpbox").showModal());
+document.addEventListener("keydown", e => {
+  if (e.key === "?" && !e.target.matches("input:not([type=checkbox])") && !$("helpbox").open) { e.preventDefault(); $("helpbox").showModal(); }
+});
 $("flip").addEventListener("click", () => {
   flipped = !flipped;
   $("flip").setAttribute("aria-pressed", flipped);
@@ -292,6 +299,9 @@ document.addEventListener("click", e => { if (!$("themebox").contains(e.target))
     $("diff").hidden = false;
   }
   document.documentElement.lang = info.lang;
+  $("help").textContent = $("helptitle").textContent = tr("Help");
+  $("close").textContent = tr("Close");
+  $("helplist").replaceChildren(...info.help.map(text => el("li", tr(text))));
   $("diff").textContent = tr("Differences"); $("arrowlabel").textContent = tr("Arrows");
   $("flip").textContent = tr("Flip board"); $("start").textContent = tr("Start position"); $("back").textContent = tr("Back");
   $("rate").textContent = tr("Engine"); $("practise").textContent = tr("Practise"); $("stop").textContent = tr("End practice");

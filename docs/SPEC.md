@@ -47,6 +47,7 @@ Jeder Treffer zeigt ECO, Name, Züge und ob die Stellung in der Datei vorkommt (
 - Bei EPD steht der Cursor zu Beginn in der Stellungsliste; das Brett zeigt die markierte Stellung, `Enter` wechselt zu den Zügen.
 - Züge werden mit den Figurenbuchstaben der Sprache angezeigt (englisch K Q R B N, deutsch K D T L S).
 - Tasten: `↑↓` Auswahl, `Enter` oder `→` Zug ausführen, `←` zurück, `Pos1` Grundstellung, `f` Brett drehen, `/` Suchen, `s` Einstellungen, `q` Ende.
+- **Hilfe** (`?`): steht als erste Taste in der Tastenzeile („Hilfe“), auch bei 80 Spalten sichtbar. Sie zeigt alle Tasten samt `f`, `?` und `Ctrl+P`; passt sie nicht auf den Schirm, lässt sie sich mit `↑` `↓` rollen. `Esc` schließt.
 - Brett: Unicode-Figuren, Weiß weiß und Schwarz schwarz gefärbt; letzter Zug markiert; Feldkoordinaten links (8 bis 1) und unten (a bis h).
 - **Brett drehen** (`f`): zeigt das Brett aus Sicht von Schwarz und wieder zurück. Dann ist h1 oben links, die Koordinaten laufen links von 1 bis 8 und unten von h bis a; Figuren und letzter Zug drehen mit. Das Üben zeigt das Brett in der gerade gewählten Richtung. Die Richtung wird nicht gespeichert.
 
@@ -166,6 +167,7 @@ Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die da
 
 - `--gui` startet einen kleinen Webserver auf 127.0.0.1 (`--port`, Standard 8000) und zeigt: Brett mit gezeichneten Figuren und Feldkoordinaten (links 8 bis 1, unten a bis h), Eröffnungsname, Zugfolge, Tabelle der Buchzüge (anklickbar), zurück, Anfang, Suche, Brettfarbe.
 - Die Brettfarbe wählt eine Schaltfläche, so hoch und gestaltet wie „Zurück“, mit kleinem Farbquadrat, Farbname und `▾`. Sie öffnet eine Liste der Farben und ist ganz per Tastatur bedienbar: `Enter` oder Leertaste öffnet, `↑` `↓` wählen, `Enter` übernimmt, `Esc` schließt ohne Änderung.
+- Die Schaltfläche „Hilfe“ (auch Taste `?`, außer beim Tippen in ein Feld) zeigt in der gewählten Sprache, wie die Seite bedient wird, mit Maus und Tastatur. `Esc` oder „Schließen“ schließt sie.
 - Die Schaltfläche „Drehen“ zeigt das Brett aus Sicht von Schwarz und wieder zurück: Figuren, Koordinaten, Markierung und Pfeile drehen mit. Sie bleibt auch beim Üben.
 - Pfeile auf dem Brett zeigen die Buchzüge, breiter bei höherem Anteil; abschaltbar.
 - Mit `--compare B`: Tabelle mit „A %“ und „B %“, Pfeile beider Bücher nebeneinander in zwei Farben, und die Schaltfläche „Unterschiede“ mit der Liste aus Abschnitt 8 (höchstens 2000 Zeilen, Klick springt zur Stellung). Ein zweites Buch lässt sich nur beim Start angeben, nicht im Browser.

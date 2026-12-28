@@ -16,7 +16,19 @@ from .i18n import tr
 
 PAGE = Path(__file__).parent / "data" / "web.html"
 # the words of the page, in English; the page gets them in the current language
-PAGE_TEXT = ("Differences", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board",
+# the help of the page, one line each
+HELP = (
+    'Click a move in the table to play it. Arrows on the board show the book moves; the wider, the more often.',
+    'Start position, Back: go to the beginning or one move back.',
+    "Flip board: see the position from Black's side.",
+    'Search: FEN, ECO code, line of moves or opening name. Click a hit to jump there.',
+    'Engine: rates the moves of the shown position; ? marks a weak move.',
+    'Practise: play the line yourself, the book answers. An empty input shows the book moves.',
+    'Arrows and board colour: switch the arrows off, choose the colour.',
+    'Differences: with two books (--compare), the moves in which they differ.',
+    'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.',
+)
+PAGE_TEXT = HELP + ("Differences", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board", "Help", "Close",
              "Search: FEN, ECO, moves or name, then Enter", "Search", "missing", "Move", "Games", "Weight",
              "No moves.", "Comparing …", "After", "{n} differences; positions only in A: {a}, only in B: {b}",
              " (stopped at the position limit)", "Name", "Moves", "in file", "yes", "no", "No hits.",
@@ -114,7 +126,7 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
     openings = core.Openings.load()
     info = {"version": __version__, "file": source.path.name, "kind": source.kind, "summary": source.summary(), "kindName": tr(source.kind),
             "theme": theme or core.load_theme(), "themes": core.THEMES,
-            "other": other.path.name if other else "",
+            "other": other.path.name if other else "", "help": HELP,
             "lang": i18n.language(), "themeNames": {key: tr(name) for key, name in THEME_NAMES.items()},
             "text": {text: tr(text) for text in PAGE_TEXT}}
 

@@ -11,7 +11,7 @@ from textual.app import App, ComposeResult
 from textual.app import SystemCommand
 from textual.binding import Binding
 from textual.command import CommandList, CommandPalette
-from textual.containers import Container, Vertical
+from textual.containers import Container, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.theme import ThemeProvider
 from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, Tree
@@ -256,6 +256,8 @@ c        write a cleaned copy
 e        export the tree from here
 g        the engine rates the moves
 u        practise a line
+?        this help
+Ctrl+P   command palette
 s        settings
 Esc      close a dialog
 q        quit"""
@@ -264,8 +266,11 @@ q        quit"""
 class KeysScreen(Dialog):
 
     def compose(self) -> ComposeResult:
-        with Vertical(classes="dialog keys"):
+        with VerticalScroll(classes="dialog keys"):
             yield Static(Text(tr(KEYS)))
+
+    def on_mount(self) -> None:
+        self.query_one(VerticalScroll).focus()  # so the arrow keys scroll
 
 
 class BkxApp(App):
@@ -286,9 +291,10 @@ class BkxApp(App):
     .dialog { width: 90%; height: 80%; border: round $accent; background: $surface; padding: 0 1; }
     .small { width: 44; height: 11; }
     .ask { height: 7; }
-    .keys { width: 56; height: 21; overflow-y: auto; }
+    .keys { width: 64; height: auto; max-height: 100%; }
     """
     BINDINGS = [
+        Binding("question_mark", "keys", "Help", key_display="?"),
         Binding("right", "play", "Play", priority=True, show=False),
         Binding("left", "back", "Back", priority=True),
         Binding("home", "start", "Start", priority=True, show=False),
@@ -304,7 +310,6 @@ class BkxApp(App):
         Binding("g", "engine", "Engine"),
         Binding("u", "drill", "Practise"),
         Binding("s", "settings", "Settings", show=False),
-        Binding("question_mark", "keys", "All keys", key_display="?"),
         Binding("q", "quit", "Quit"),
     ]
 

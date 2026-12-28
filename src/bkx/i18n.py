@@ -426,8 +426,8 @@ GERMAN = {
         'Die Engine rechnet …',
     'Not saved: {error}':
         'Nicht gespeichert: {error}',
-    '↑ ↓      choose a move, position or node\nEnter →  play the move\n←        one move back\nHome     start position (Mac: Fn + ←)\nTab      switch between the panels\nf        flip the board\n/        search\nv        compare with a second book\nl        gaps against a PGN\ni        statistics\nw        versions: where new scores strikingly (PGN)\np        check\nc        write a cleaned copy\ne        export the tree from here\ng        the engine rates the moves\nu        practise a line\ns        settings\nEsc      close a dialog\nq        quit':
-        '↑ ↓      Zug, Stellung oder Knoten wählen\nEnter →  Zug ausführen\n←        einen Zug zurück\nPos1     Grundstellung (Mac: Fn + ←)\nTab      zwischen den Bereichen wechseln\nf        Brett drehen\n/        Suchen\nv        mit zweitem Buch vergleichen\nl        Lücken gegenüber PGN\ni        Statistik\nw        Versionen: wo schneidet new auffällig ab (PGN)\np        prüfen\nc        gesäuberte Kopie schreiben\ne        Baum ab hier exportieren\ng        Engine bewertet die Züge\nu        Linie üben\ns        Einstellungen\nEsc      Dialog schließen\nq        Ende',
+    '↑ ↓      choose a move, position or node\nEnter →  play the move\n←        one move back\nHome     start position (Mac: Fn + ←)\nTab      switch between the panels\nf        flip the board\n/        search\nv        compare with a second book\nl        gaps against a PGN\ni        statistics\nw        versions: where new scores strikingly (PGN)\np        check\nc        write a cleaned copy\ne        export the tree from here\ng        the engine rates the moves\nu        practise a line\n?        this help\nCtrl+P   command palette\ns        settings\nEsc      close a dialog\nq        quit':
+        '↑ ↓      Zug, Stellung oder Knoten wählen\nEnter →  Zug ausführen\n←        einen Zug zurück\nPos1     Grundstellung (Mac: Fn + ←)\nTab      zwischen den Bereichen wechseln\nf        Brett drehen\n/        Suchen\nv        mit zweitem Buch vergleichen\nl        Lücken gegenüber PGN\ni        Statistik\nw        Versionen: wo schneidet new auffällig ab (PGN)\np        prüfen\nc        gesäuberte Kopie schreiben\ne        Baum ab hier exportieren\ng        Engine bewertet die Züge\nu        Linie üben\n?        diese Hilfe\nCtrl+P   Befehlspalette\ns        Einstellungen\nEsc      Dialog schließen\nq        Ende',
     'Flip board':
         'Brett drehen',
     'Flip':
@@ -494,4 +494,24 @@ GERMAN = {
         '%r ist hier nicht erlaubt',
     'No matches found':
         'Keine Treffer.',
+    'Help':
+        'Hilfe',
+    'Click a move in the table to play it. Arrows on the board show the book moves; the wider, the more often.':
+        'Ein Klick auf einen Zug in der Tabelle führt ihn aus. Pfeile auf dem Brett zeigen die Buchzüge; je breiter, desto häufiger.',
+    'Start position, Back: go to the beginning or one move back.':
+        'Grundstellung, Zurück: an den Anfang oder einen Zug zurück.',
+    "Flip board: see the position from Black's side.":
+        'Brett drehen: die Stellung aus Sicht von Schwarz sehen.',
+    'Search: FEN, ECO code, line of moves or opening name. Click a hit to jump there.':
+        'Suchen: FEN, ECO-Code, Zugfolge oder Eröffnungsname. Ein Klick auf einen Treffer springt dorthin.',
+    'Engine: rates the moves of the shown position; ? marks a weak move.':
+        'Engine: bewertet die Züge der angezeigten Stellung; ? markiert einen schwachen Zug.',
+    'Practise: play the line yourself, the book answers. An empty input shows the book moves.':
+        'Üben: die Linie selbst spielen, das Buch antwortet. Eine leere Eingabe zeigt die Buchzüge.',
+    'Arrows and board colour: switch the arrows off, choose the colour.':
+        'Pfeile und Brettfarbe: Pfeile abschalten, Farbe wählen.',
+    'Differences: with two books (--compare), the moves in which they differ.':
+        'Unterschiede: bei zwei Büchern (--compare) die Züge, in denen sie sich unterscheiden.',
+    'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.':
+        'Ohne Maus: Tab und Umschalt+Tab wechseln, Enter wählt, Leertaste schaltet die Pfeile, Esc schließt, ? öffnet diese Hilfe.',
 }
