@@ -28,7 +28,7 @@ HELP = (
     'Differences: with two books (--compare), the moves in which they differ.',
     'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.',
 )
-PAGE_TEXT = HELP + ("Differences", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board", "Help", "Close",
+PAGE_TEXT = HELP + ("Differences", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board", "Help", "Close", "No connection to BookXP. Is it still running? Then reload the page.",
              "Search: FEN, ECO, moves or name, then Enter", "Search", "missing", "Move", "Games", "Weight",
              "No moves.", "Comparing …", "After", "{n} differences; positions only in A: {a}, only in B: {b}",
              " (stopped at the position limit)", "Name", "Moves", "in file", "yes", "no", "No hits.",
@@ -208,6 +208,9 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
                          "moves": [m.uci() for m in h.moves], "fen": h.board.fen()} for h in hits])
             except (ValueError, core.BookError) as error:
                 return self.send(400, {"error": str(error)})
+            except Exception as error:  # otherwise the browser only says "load failed"
+                what = f"{type(error).__name__} {error}".strip()
+                return self.send(500, {"error": tr("Something went wrong: {error}", error=what)})
             return self.send(404, {"error": "not found"})
 
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)

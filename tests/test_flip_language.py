@@ -201,3 +201,24 @@ def test_web_language_button(book):
         httpd.shutdown()
         httpd.server_close()
     assert 'id="language"' in web.PAGE.read_text(encoding="utf-8")
+
+
+def test_web_failures_are_answered(book, monkeypatch):
+    """SPEC 16: a failing request gets a message, the connection is not just cut."""
+    def broken(*args):
+        raise TimeoutError()
+
+    monkeypatch.setattr(web, "rate", broken)
+    httpd = web.make_server(book, 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        with pytest.raises(urllib.error.HTTPError) as failed:
+            get(url + "/api/rate")
+        assert failed.value.code == 500
+        assert "TimeoutError" in json.loads(failed.value.read())["error"]
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    words = "No connection to BookXP. Is it still running? Then reload the page."
+    assert words in web.PAGE_TEXT and words in i18n.GERMAN

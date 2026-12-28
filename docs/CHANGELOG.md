@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.4 (28.12.2026)
+
+The graphical view says in plain words when it cannot reach BookXP or a request fails, instead of the browser's “Load failed”.
+
 ## 0.10.3 (28.12.2026)
 
 The graphical view has a button for the language (`EN`, `DE`). The page changes at once and the choice is saved, as in the settings of the terminal interface.

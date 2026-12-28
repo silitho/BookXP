@@ -514,4 +514,8 @@ GERMAN = {
         'Unterschiede: bei zwei Büchern (--compare) die Züge, in denen sie sich unterscheiden.',
     'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.':
         'Ohne Maus: Tab und Umschalt+Tab wechseln, Enter wählt, Leertaste schaltet die Pfeile, Esc schließt, ? öffnet diese Hilfe.',
+    'No connection to BookXP. Is it still running? Then reload the page.':
+        'Keine Verbindung zu BookXP. Läuft es noch? Dann die Seite neu laden.',
+    'Something went wrong: {error}':
+        'Etwas ist schiefgegangen: {error}',
 }

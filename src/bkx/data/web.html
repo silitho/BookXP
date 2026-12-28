@@ -70,7 +70,9 @@ const tr = text => info.text[text] || text;
 
 function el(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
 async function api(path, params) {
-  const r = await fetch(path + "?" + new URLSearchParams(params || {}));
+  let r;
+  try { r = await fetch(path + "?" + new URLSearchParams(params || {})); }
+  catch (error) { throw new Error(info ? tr("No connection to BookXP. Is it still running? Then reload the page.") : "No connection to BookXP. Is it still running? Then reload the page."); }
   if (!r.ok) throw new Error((await r.json()).error);
   return r.json();
 }
@@ -324,6 +326,8 @@ async function speak(language) {
   await show();
   if (info.notSaved) $("message").textContent = info.notSaved;
 }
+// clicks without their own handling of errors
+window.addEventListener("unhandledrejection", e => { $("message").textContent = e.reason.message; });
 menu("theme", "themes", () => info.theme);
 menu("language", "languages", () => info.lang);
 (async () => {
