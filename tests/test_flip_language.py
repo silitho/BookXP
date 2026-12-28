@@ -103,3 +103,10 @@ def test_command_palette(book, language, titles, placeholder, nothing):
         assert isinstance(app.screen, KeysScreen)
 
     run(app, script)
+
+
+def test_web_colour_button():
+    """SPEC 16: the board colour is a keyboard-usable button, not a native select."""
+    page = web.PAGE.read_text(encoding="utf-8")
+    assert "<select" not in page
+    assert 'id="theme"' in page and 'aria-haspopup="listbox"' in page and "Escape" in page

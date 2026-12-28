@@ -16,11 +16,15 @@ main{display:flex;flex-wrap:wrap;gap:20px;padding:16px;align-items:flex-start}
 #files{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);text-align:center}
 #board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:4px;overflow:hidden}
 #board div{aspect-ratio:1;background:var(--light)}#board div.d{background:var(--dark)}#board div.m{background:var(--last)}
+#themebox{position:relative;display:flex}
+#themes{position:absolute;top:calc(100% + 4px);right:0;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:100%;padding:4px;background:#1e1e1e;border:1px solid #555;border-radius:6px}
+#themes button{border-color:transparent;text-align:left;white-space:nowrap}#themes button:hover,#themes button:focus{background:#0a5a9c}
+.swatch{display:inline-block;width:.8em;height:.8em;margin-right:.45em;border-radius:2px;background:linear-gradient(135deg,var(--l) 50%,var(--d) 50%)}
 #arrows.flipped{transform:rotate(180deg)}
 #board svg{display:block;width:100%;height:100%}
 .w{fill:#fff;stroke:#222;stroke-width:3}.b{fill:#111;stroke:#999;stroke-width:2}
 .w .e{fill:#222;stroke:none}.b .e{fill:#eee;stroke:none}.w .l{fill:none;stroke:#222;stroke-width:4}.b .l{fill:none;stroke:#ccc;stroke-width:4}
-button,input,select{font:inherit;background:#1e1e1e;color:inherit;border:1px solid #555;border-radius:6px;padding:8px 12px}
+button,input{font:inherit;background:#1e1e1e;color:inherit;border:1px solid #555;border-radius:6px;padding:8px 12px}
 button{cursor:pointer}input{width:100%;box-sizing:border-box}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #2c2c2c}
 tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
@@ -36,7 +40,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 <button id="diff" hidden>Differences</button><label><input type="checkbox" id="showarrows" checked><span id="arrowlabel">Arrows</span></label>
 <button id="rate">Engine</button><button id="practise">Practise</button>
 <button id="flip" aria-pressed="false">Flip board</button>
-<button id="start">Start position</button><button id="back">Back</button><select id="theme" aria-label="Board colour"></select></header>
+<button id="start">Start position</button><button id="back">Back</button><span id="themebox"><button id="theme" aria-haspopup="listbox" aria-expanded="false"><span class="swatch" id="swatch"></span><span id="themename"></span> ▾</button><span id="themes" role="listbox" hidden></span></span></header>
 <main>
 <section id="left"><div id="frame"><div id="ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
 <div id="wrap"><div id="board" role="img" aria-label="Board with the shown position"></div>
@@ -237,10 +241,46 @@ $("search").addEventListener("submit", async e => {
   })));
   $("empty").textContent = hits.length ? "" : tr("No hits.");
 });
+function swatch(element, name) {
+  element.style.setProperty("--l", info.themes[name][0]); element.style.setProperty("--d", info.themes[name][1]);
+}
 function theme(name) {
   const [light, dark, last] = info.themes[name], s = document.documentElement.style;
   s.setProperty("--light", light); s.setProperty("--dark", dark); s.setProperty("--last", last);
+  info.theme = name;
+  swatch($("swatch"), name);
+  $("themename").textContent = info.themeNames[name];
+  $("theme").setAttribute("aria-label", tr("Board colour") + ": " + info.themeNames[name]);
 }
+function themeMenu(open) {
+  $("themes").hidden = !open;
+  $("theme").setAttribute("aria-expanded", open);
+  if (open) $("themes").querySelector('[aria-selected="true"]').focus();
+}
+function themeOption(name) {
+  const option = el("button"), square = el("span");
+  square.className = "swatch"; swatch(square, name);
+  option.append(square, info.themeNames[name]);
+  option.dataset.theme = name; option.setAttribute("role", "option");
+  option.addEventListener("click", () => { theme(name); themeMenu(false); $("theme").focus(); });
+  return option;
+}
+$("theme").addEventListener("click", () => {
+  for (const o of $("themes").children) o.setAttribute("aria-selected", o.dataset.theme === info.theme);
+  themeMenu($("themes").hidden);
+});
+$("themebox").addEventListener("keydown", e => {
+  const open = !$("themes").hidden;
+  if (e.key === "Escape" && open) { themeMenu(false); $("theme").focus(); }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!open) return $("theme").click();
+    const options = [...$("themes").children], step = e.key === "ArrowDown" ? 1 : -1;
+    options[(options.indexOf(document.activeElement) + step + options.length) % options.length].focus();
+  }
+});
+$("themebox").addEventListener("focusout", e => { if (!$("themebox").contains(e.relatedTarget) && e.relatedTarget) themeMenu(false); });
+document.addEventListener("click", e => { if (!$("themebox").contains(e.target)) themeMenu(false); });
 (async () => {
   info = await api("/api/info");
   $("version").textContent = info.version;
@@ -257,13 +297,12 @@ function theme(name) {
   $("rate").textContent = tr("Engine"); $("practise").textContent = tr("Practise"); $("stop").textContent = tr("End practice");
   $("answer").placeholder = tr("Your move, then Enter (empty: show the book moves)");
   $("answer").setAttribute("aria-label", $("answer").placeholder);
-  $("theme").setAttribute("aria-label", tr("Board colour"));
+  $("themes").setAttribute("aria-label", tr("Board colour"));
   $("board").setAttribute("aria-label", tr("Board with the shown position"));
   $("q").placeholder = tr("Search: FEN, ECO, moves or name, then Enter");
   $("q").setAttribute("aria-label", tr("Search"));
-  for (const key in info.themes) { const o = el("option", info.themeNames[key]); o.value = key; $("theme").append(o); }
-  $("theme").value = info.theme; theme(info.theme);
-  $("theme").addEventListener("change", e => theme(e.target.value));
+  for (const key in info.themes) $("themes").append(themeOption(key));
+  theme(info.theme);
   show();
 })();
 </script>

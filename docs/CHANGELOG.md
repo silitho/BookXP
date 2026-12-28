@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 (28.12.2026)
+
+In the graphical view the board colour is chosen with a button like the others, with a colour square and the name; it works with the keyboard.
+
 ## 0.10.0 (28.12.2026)
 
 - Flip the board to see a book from Black's side: key `f` in the terminal interface, button “Flip board” in the graphical view. Coordinates, the marked last move and the arrows turn with it.
