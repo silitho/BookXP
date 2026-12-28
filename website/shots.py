@@ -4,7 +4,7 @@
 Needs Google Chrome (another one: CHROME=/path). BKX_CONFIG points into an
 empty folder, so that your own settings stay out of the pictures.
 """
-import asyncio, os, shutil, subprocess, sys, tempfile, time, urllib.request
+import asyncio, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -27,15 +27,24 @@ async def terminal(lang):
     from bkx.app import BkxApp
     i18n.set_language(lang)
     app = BkxApp(core.open_source(book))
-    async with app.run_test(size=(120, 34)) as pilot:
+    async with app.run_test(size=(120, 32)) as pilot:
         for _ in range(3):
             await pilot.press('enter')
         await pilot.pause(1)
         app.save_screenshot(f'{lang}.svg', str(tmp))
-    shot((tmp / f'{lang}.svg').as_uri(), f'terminal-{lang}', 1482, 848)
+    # without the empty margin around the window, so that the picture lines up with the text
+    svg = (tmp / f'{lang}.svg').read_text()
+    x, y, w, h = map(float, re.search(r'<rect fill="[^"]*" stroke="[^"]*" stroke-width="1" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="8"', svg).groups())
+    width, height = round(w), round(h)
+    svg = re.sub(r'viewBox="[^"]*"', f'viewBox="{x} {y} {w} {h}" width="{width}" height="{height}"', svg, count=1)
+    (tmp / f'{lang}.svg').write_text(svg)
+    shot((tmp / f'{lang}.svg').as_uri(), f'terminal-{lang}', width, height)
 
 
 for lang in ('en', 'de'):
+    if sys.argv[2:] == ['terminal']:
+        asyncio.run(terminal(lang))
+        continue
     server = subprocess.Popen([sys.executable, '-c', 'import sys; from bkx.cli import main; sys.exit(main())', str(book), '--gui', '--port', str(PORT), '--lang', lang],
                               env={**os.environ, 'PYTHONPATH': str(HERE.parent / 'src')}, stdout=subprocess.DEVNULL)
     try:
