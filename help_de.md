@@ -10,6 +10,7 @@ Im Kopf steht neben dem Namen die Version.
 | `←` | einen Zug zurück |
 | `Pos1` | Grundstellung |
 | `Tab` | zwischen den Bereichen wechseln |
+| `f` | Brett drehen (Sicht von Schwarz) |
 | `/` | Suchen |
 | `v` | mit zweitem Buch vergleichen |
 | `l` | Lücken gegenüber PGN |
@@ -53,7 +54,7 @@ Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
 **Anpassen (`--tune`):** ändert nur Gewichte nach den Ergebnissen der Partien. Fehlende Stellungen kommen nicht dazu. Ob das Buch dadurch stärker spielt, muss ein SPRT-Match zeigen.
 
-**Grafisch:** `bkx buch.bin --gui` zeigt das Buch im Browser mit Feldkoordinaten am Brett, anklickbaren Zügen und Suche (Ende mit Strg+C). Ist der Port 8000 schon belegt, mit `--port` einen anderen wählen. „Engine“ bewertet die Züge der angezeigten Stellung (`--engine`, `--movetime`); „Üben“ blendet die Buchzüge aus und lässt die Linie spielen, „Üben beenden“ führt zurück. Prüfen gibt es nur in der Terminal-Oberfläche.
+**Grafisch:** `bkx buch.bin --gui` zeigt das Buch im Browser mit Feldkoordinaten am Brett, anklickbaren Zügen und Suche (Ende mit Strg+C). Ist der Port 8000 schon belegt, mit `--port` einen anderen wählen. „Brett drehen“ zeigt die Stellung aus Sicht von Schwarz. „Engine“ bewertet die Züge der angezeigten Stellung (`--engine`, `--movetime`); „Üben“ blendet die Buchzüge aus und lässt die Linie spielen, „Üben beenden“ führt zurück. Prüfen gibt es nur in der Terminal-Oberfläche.
 
 **Grafisch vergleichen:** `bkx a.bin --gui --compare b.bin` zeigt beide Anteile, Pfeile in zwei Farben (orange A, grün B) und unter „Unterschiede“ die Liste; ein Klick springt zur Stellung. Bei großen Büchern dauert die Liste einige Sekunden.
 

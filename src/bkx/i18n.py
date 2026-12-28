@@ -426,6 +426,72 @@ GERMAN = {
         'Die Engine rechnet …',
     'Not saved: {error}':
         'Nicht gespeichert: {error}',
-    '↑ ↓      choose a move, position or node\nEnter →  play the move\n←        one move back\nHome     start position (Mac: Fn + ←)\nTab      switch between the panels\n/        search\nv        compare with a second book\nl        gaps against a PGN\ni        statistics\nw        versions: where new scores strikingly (PGN)\np        check\nc        write a cleaned copy\ne        export the tree from here\ng        the engine rates the moves\nu        practise a line\ns        settings\nEsc      close a dialog\nq        quit':
-        '↑ ↓      Zug, Stellung oder Knoten wählen\nEnter →  Zug ausführen\n←        einen Zug zurück\nPos1     Grundstellung (Mac: Fn + ←)\nTab      zwischen den Bereichen wechseln\n/        Suchen\nv        mit zweitem Buch vergleichen\nl        Lücken gegenüber PGN\ni        Statistik\nw        Versionen: wo schneidet new auffällig ab (PGN)\np        prüfen\nc        gesäuberte Kopie schreiben\ne        Baum ab hier exportieren\ng        Engine bewertet die Züge\nu        Linie üben\ns        Einstellungen\nEsc      Dialog schließen\nq        Ende',
+    '↑ ↓      choose a move, position or node\nEnter →  play the move\n←        one move back\nHome     start position (Mac: Fn + ←)\nTab      switch between the panels\nf        flip the board\n/        search\nv        compare with a second book\nl        gaps against a PGN\ni        statistics\nw        versions: where new scores strikingly (PGN)\np        check\nc        write a cleaned copy\ne        export the tree from here\ng        the engine rates the moves\nu        practise a line\ns        settings\nEsc      close a dialog\nq        quit':
+        '↑ ↓      Zug, Stellung oder Knoten wählen\nEnter →  Zug ausführen\n←        einen Zug zurück\nPos1     Grundstellung (Mac: Fn + ←)\nTab      zwischen den Bereichen wechseln\nf        Brett drehen\n/        Suchen\nv        mit zweitem Buch vergleichen\nl        Lücken gegenüber PGN\ni        Statistik\nw        Versionen: wo schneidet new auffällig ab (PGN)\np        prüfen\nc        gesäuberte Kopie schreiben\ne        Baum ab hier exportieren\ng        Engine bewertet die Züge\nu        Linie üben\ns        Einstellungen\nEsc      Dialog schließen\nq        Ende',
+    'Flip board':
+        'Brett drehen',
+    'Flip':
+        'Drehen',
+    'palette':
+        'Befehle',
+    'Theme':
+        'Farbschema',
+    'Change the current theme':
+        'Farbschema wechseln',
+    'Quit the application':
+        'Das Programm beenden',
+    'Keys':
+        'Tasten',
+    'Show all keys':
+        'Alle Tasten zeigen',
+    'Minimize':
+        'Verkleinern',
+    'Restore the panel to its normal size':
+        'Den Bereich wieder in normaler Größe zeigen',
+    'Maximize':
+        'Vergrößern',
+    'Maximize the focused panel':
+        'Den ausgewählten Bereich vergrößern',
+    'Screenshot':
+        'Bildschirmfoto',
+    'Save the screen as an SVG file':
+        'Den Bildschirm als SVG-Datei speichern',
+    'Search for commands…':
+        'Befehl suchen …',
+    'Search for themes…':
+        'Farbschema suchen …',
+    'Press q to quit.':
+        'Zum Beenden q drücken.',
+    'Screenshot saved: {path}':
+        'Bildschirmfoto gespeichert: {path}',
+    'The screenshot could not be saved.':
+        'Das Bildschirmfoto ließ sich nicht speichern.',
+    'usage: ':
+        'Aufruf: ',
+    '%(prog)s: error: %(message)s\n':
+        '%(prog)s: Fehler: %(message)s\n',
+    'argument %(argument_name)s: %(message)s':
+        'Argument %(argument_name)s: %(message)s',
+    'unrecognized arguments: %s':
+        'unbekannte Argumente: %s',
+    'the following arguments are required: %s':
+        'Diese Argumente fehlen: %s',
+    'expected one argument':
+        'ein Argument erwartet',
+    'expected at most one argument':
+        'höchstens ein Argument erwartet',
+    'expected at least one argument':
+        'mindestens ein Argument erwartet',
+    'invalid %(type)s value: %(value)r':
+        'ungültiger %(type)s-Wert: %(value)r',
+    'invalid choice: %(value)r (choose from %(choices)s)':
+        'ungültige Auswahl: %(value)r (möglich: %(choices)s)',
+    'invalid choice: %(value)r, maybe you meant %(closest)r? (choose from %(choices)s)':
+        'ungültige Auswahl: %(value)r, meintest du %(closest)r? (möglich: %(choices)s)',
+    'ambiguous option: %(option)s could match %(matches)s':
+        '%(option)s ist mehrdeutig, es passt zu %(matches)s',
+    'ignored explicit argument %r':
+        '%r ist hier nicht erlaubt',
+    'No matches found':
+        'Keine Treffer.',
 }

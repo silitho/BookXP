@@ -10,6 +10,7 @@ The header shows the version next to the name.
 | `←` | one move back |
 | `Home` | start position |
 | `Tab` | switch between the panels |
+| `f` | flip the board (view from Black) |
 | `/` | search |
 | `v` | compare with a second book |
 | `l` | gaps against a PGN |
@@ -53,7 +54,7 @@ On a Mac without a `Home` key: `Fn` + `←`.
 
 **Tune (`--tune`):** changes weights only, by the results of the games. Missing positions are not added. Whether the book then plays stronger has to be shown by an SPRT match.
 
-**Graphical:** `bkx book.bin --gui` shows the book in the browser with board coordinates, clickable moves and search (stop with Ctrl+C). If port 8000 is taken, choose another one with `--port`. “Engine” rates the moves of the shown position (`--engine`, `--movetime`); “Practise” hides the book moves and lets you play the line, “End practice” returns. Check is only in the terminal interface.
+**Graphical:** `bkx book.bin --gui` shows the book in the browser with board coordinates, clickable moves and search (stop with Ctrl+C). If port 8000 is taken, choose another one with `--port`. “Flip board” shows the position from Black's side. “Engine” rates the moves of the shown position (`--engine`, `--movetime`); “Practise” hides the book moves and lets you play the line, “End practice” returns. Check is only in the terminal interface.
 
 **Graphical compare:** `bkx a.bin --gui --compare b.bin` shows both shares, arrows in two colours (orange A, green B) and the list under “Differences”; a click jumps to the position. With large books the list takes a few seconds.
 

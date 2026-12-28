@@ -2,12 +2,25 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import shlex
 import sys
 
 from . import __version__, analysis, core, engine, i18n, match, tools, web
 from .i18n import tr
+
+
+@contextlib.contextmanager
+def argparse_words():
+    """argparse looks its own words up in gettext; we answer from our table."""
+    original = argparse._, argparse.ngettext
+    argparse._ = tr
+    argparse.ngettext = lambda one, many, n: tr(one if n == 1 else many)
+    try:
+        yield
+    finally:
+        argparse._, argparse.ngettext = original
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,7 +30,12 @@ def main(argv: list[str] | None = None) -> int:
     early.add_argument("--names", nargs="?")
     first = early.parse_known_args(argv)[0]
     core.use_language(first.lang if first.lang in i18n.LANGUAGES else None, first.names)
+    with argparse_words():
+        args = arguments(argv)
+    return run(args, argv)
 
+
+def arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="bkx", description=tr("Browse chess opening books in the terminal."),
                                      add_help=False)
     parser._positionals.title = tr("positional arguments")
@@ -65,6 +83,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(tr("--start and --benchlab need --sprt"))
     if (args.merge or args.tune) and not args.export:
         parser.error(tr("--merge and --tune need --export"))
+    return args
+
+
+def run(args: argparse.Namespace, argv: list[str] | None) -> int:
     try:
         if args.web:
             return serve(args, argv if argv is not None else sys.argv[1:])

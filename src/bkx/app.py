@@ -8,9 +8,12 @@ import chess
 from rich.text import Text
 from textual import on, work
 from textual.app import App, ComposeResult
+from textual.app import SystemCommand
 from textual.binding import Binding
+from textual.command import CommandList, CommandPalette
 from textual.containers import Container, Vertical
 from textual.screen import ModalScreen
+from textual.theme import ThemeProvider
 from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, Tree
 from textual.widgets.option_list import Option
 
@@ -24,15 +27,16 @@ GLYPHS = {chess.PAWN: "♟", chess.KNIGHT: "♞", chess.BISHOP: "♝",
           chess.ROOK: "♜", chess.QUEEN: "♛", chess.KING: "♚"}
 
 
-def board_text(board: chess.Board, theme: str, tall: bool) -> Text:
+def board_text(board: chess.Board, theme: str, tall: bool, flipped: bool = False) -> Text:
     light, dark, last = core.THEMES[theme]
     marked = {board.peek().from_square, board.peek().to_square} if board.move_stack else set()
     width, height = (5, 2) if tall else (3, 1)
     text = Text(no_wrap=True)
-    for rank in range(7, -1, -1):
+    files = range(7, -1, -1) if flipped else range(8)
+    for rank in range(8) if flipped else range(7, -1, -1):
         for row in range(height):
             text.append(f"{rank + 1} " if row == height - 1 else "  ", "dim")
-            for file in range(8):
+            for file in files:
                 square = chess.square(file, rank)
                 back = last if square in marked else (light if (file + rank) % 2 else dark)
                 piece = board.piece_at(square)
@@ -43,7 +47,7 @@ def board_text(board: chess.Board, theme: str, tall: bool) -> Text:
                 side = " " * (width // 2)
                 text.append(side + glyph + side, style)
             text.append("\n")
-    text.append("  " + "".join(f.center(width) for f in "abcdefgh"), "dim")
+    text.append("  " + "".join("abcdefgh"[f].center(width) for f in files), "dim")
     return text
 
 
@@ -66,9 +70,28 @@ def localize(node) -> None:
     """Puts the key descriptions of a widget or app into the current language."""
     english = {b.key: b.description for cls in reversed(type(node).__mro__)
                for b in cls.__dict__.get("BINDINGS", []) if isinstance(b, Binding)}
+    if isinstance(node, App):  # Textual adds this key itself
+        english[node.COMMAND_PALETTE_BINDING] = "palette"
     for key, bindings in node._bindings.key_to_bindings.items():
         if key in english:
             node._bindings.key_to_bindings[key] = [replace(b, description=tr(english[key])) for b in bindings]
+
+
+class Palette(CommandPalette):
+    """Textual's command palette with its two fixed texts in the current language."""
+
+    def _start_no_matches_countdown(self, search_value: str) -> None:
+        self._stop_no_matches_countdown()
+        if not search_value:
+            self._list_visible = False
+            return
+
+        def show() -> None:
+            self.query_one(CommandList).add_option(Option(
+                Text(tr("No matches found"), justify="center"), disabled=True, id=self._NO_MATCHES))
+            self._list_visible = True
+
+        self._no_matches_timer = self.set_timer(self._NO_MATCHES_COUNTDOWN, show)
 
 
 class Dialog(ModalScreen):
@@ -177,9 +200,9 @@ class ReportScreen(Dialog):
 
 class DrillScreen(Dialog):
 
-    def __init__(self, drill: engine.Drill, theme: str):
+    def __init__(self, drill: engine.Drill, theme: str, flipped: bool = False):
         super().__init__()
-        self.drill, self.board_theme = drill, theme
+        self.drill, self.board_theme, self.flipped = drill, theme, flipped
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog"):
@@ -192,7 +215,7 @@ class DrillScreen(Dialog):
 
     def draw(self, message: str) -> None:
         tall = self.app.size.height >= 32
-        self.query_one("#drillboard", Static).update(board_text(self.drill.board, self.board_theme, tall))
+        self.query_one("#drillboard", Static).update(board_text(self.drill.board, self.board_theme, tall, self.flipped))
         if self.drill.done:
             message += "  " + tr("End of the book: {right} of {asked} at the first try.",
                                  right=self.drill.first_try, asked=self.drill.asked)
@@ -222,6 +245,7 @@ Enter →  play the move
 ←        one move back
 Home     start position (Mac: Fn + ←)
 Tab      switch between the panels
+f        flip the board
 /        search
 v        compare with a second book
 l        gaps against a PGN
@@ -262,13 +286,14 @@ class BkxApp(App):
     .dialog { width: 90%; height: 80%; border: round $accent; background: $surface; padding: 0 1; }
     .small { width: 44; height: 11; }
     .ask { height: 7; }
-    .keys { width: 56; height: 20; overflow-y: auto; }
+    .keys { width: 56; height: 21; overflow-y: auto; }
     """
     BINDINGS = [
         Binding("right", "play", "Play", priority=True, show=False),
         Binding("left", "back", "Back", priority=True),
         Binding("home", "start", "Start", priority=True, show=False),
         Binding("slash", "search", "Search", key_display="/"),
+        Binding("f", "flip", "Flip"),
         Binding("v", "compare", "Compare"),
         Binding("l", "gaps", "Gaps"),
         Binding("i", "stats", "Statistics", show=False),
@@ -298,6 +323,7 @@ class BkxApp(App):
         self.shown: list[core.BookMove] = []
         self.opening = ""
         self.ratings: dict = {}
+        self.flipped = False  # True: seen from Black
 
     # --- layout ----------------------------------------------------------
 
@@ -398,7 +424,7 @@ class BkxApp(App):
 
     def draw_board(self) -> None:
         tall = self.size.height >= 28 and self.size.width >= 100
-        self.query_one("#board", Static).update(board_text(self.board, self.board_theme, tall))
+        self.query_one("#board", Static).update(board_text(self.board, self.board_theme, tall, self.flipped))
 
     def refresh_position(self, keep_ratings: bool = False) -> None:
         if self.ratings and not keep_ratings:
@@ -533,6 +559,43 @@ class BkxApp(App):
     def action_start(self) -> None:
         self.show(chess.Board())
 
+    def action_flip(self) -> None:
+        self.flipped = not self.flipped
+        self.draw_board()
+
+    # --- command palette and Textual's own messages ------------------------
+
+    def get_system_commands(self, screen):
+        yield SystemCommand(tr("Theme"), tr("Change the current theme"), self.action_change_theme)
+        yield SystemCommand(tr("Quit"), tr("Quit the application"), self.action_quit)
+        yield SystemCommand(tr("Keys"), tr("Show all keys"), self.action_keys)
+        if screen.maximized is not None:
+            yield SystemCommand(tr("Minimize"), tr("Restore the panel to its normal size"), screen.action_minimize)
+        elif screen.focused is not None and screen.focused.allow_maximize:
+            yield SystemCommand(tr("Maximize"), tr("Maximize the focused panel"), screen.action_maximize)
+        yield SystemCommand(tr("Screenshot"), tr("Save the screen as an SVG file"),
+                            lambda: self.set_timer(0.1, self.deliver_screenshot))
+
+    def action_command_palette(self) -> None:
+        if self.use_command_palette and not CommandPalette.is_open(self):
+            self.push_screen(Palette(placeholder=tr("Search for commands…"), id="--command-palette"))
+
+    def search_themes(self) -> None:
+        self.push_screen(Palette(providers=[ThemeProvider], placeholder=tr("Search for themes…")))
+
+    def action_help_quit(self) -> None:
+        self.notify(tr("Press q to quit."))
+
+    def _on_delivery_complete(self, event) -> None:
+        event.prevent_default()  # Textual's message is English
+        if event.name == "screenshot":
+            self.notify(tr("Screenshot saved: {path}", path=event.path or ""), markup=False)
+
+    def _on_delivery_failed(self, event) -> None:
+        event.prevent_default()
+        if event.name == "screenshot":
+            self.notify(tr("The screenshot could not be saved."), severity="error")
+
     def action_search(self) -> None:
         def jump(hit: core.Hit | None) -> None:
             if hit:
@@ -610,7 +673,7 @@ class BkxApp(App):
         if not self.shown:
             self.notify(tr("The book has no move here."), severity="warning")
             return
-        self.push_screen(DrillScreen(engine.Drill(self.source, self.board), self.board_theme))
+        self.push_screen(DrillScreen(engine.Drill(self.source, self.board), self.board_theme, self.flipped))
 
     def action_engine(self) -> None:
         moves = [m.move for m in self.source.moves(self.board)]
@@ -663,6 +726,6 @@ class BkxApp(App):
 
     def check_action(self, action: str, parameters) -> bool:
         # the keys of the main view must not fire while a dialog is open
-        if action in ("play", "back", "start", "search", "settings", "compare", "gaps", "stats", "check", "clean", "export", "engine", "drill", "keys", "versus"):
+        if action in ("play", "back", "start", "search", "settings", "compare", "gaps", "stats", "check", "clean", "export", "engine", "drill", "keys", "versus", "flip"):
             return not isinstance(self.screen, ModalScreen)
         return True

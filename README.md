@@ -27,7 +27,7 @@ The version number is shown in the header next to the name, and by `bkx --versio
 
 ## Graphical view
 
-`bkx book.bin --gui` serves a page at http://127.0.0.1:8000 with drawn pieces and board coordinates. `--window` shows it in its own window (`pip install -e ".[window]"`). There, too, an engine rates the moves (“Engine”, with `--engine path/to/sice`) and you can practise lines (“Practise”).
+`bkx book.bin --gui` serves a page at http://127.0.0.1:8000 with drawn pieces and board coordinates; “Flip board” (key `f` in the terminal interface) shows it from Black's side. `--window` shows it in its own window (`pip install -e ".[window]"`). There, too, an engine rates the moves (“Engine”, with `--engine path/to/sice`) and you can practise lines (“Practise”).
 
 ## CTG, ABK, OBK
 

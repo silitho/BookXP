@@ -46,8 +46,9 @@ Jeder Treffer zeigt ECO, Name, Züge und ob die Stellung in der Datei vorkommt (
 - Bereiche: Brett mit Name und Zugfolge; Baum (bei EPD zusätzlich die Stellungsliste); Tabelle der Züge. Unter 100 Spalten Breite untereinander.
 - Bei EPD steht der Cursor zu Beginn in der Stellungsliste; das Brett zeigt die markierte Stellung, `Enter` wechselt zu den Zügen.
 - Züge werden mit den Figurenbuchstaben der Sprache angezeigt (englisch K Q R B N, deutsch K D T L S).
-- Tasten: `↑↓` Auswahl, `Enter` oder `→` Zug ausführen, `←` zurück, `Pos1` Grundstellung, `/` Suchen, `s` Einstellungen, `q` Ende.
+- Tasten: `↑↓` Auswahl, `Enter` oder `→` Zug ausführen, `←` zurück, `Pos1` Grundstellung, `f` Brett drehen, `/` Suchen, `s` Einstellungen, `q` Ende.
 - Brett: Unicode-Figuren, Weiß weiß und Schwarz schwarz gefärbt; letzter Zug markiert; Feldkoordinaten links (8 bis 1) und unten (a bis h).
+- **Brett drehen** (`f`): zeigt das Brett aus Sicht von Schwarz und wieder zurück. Dann ist h1 oben links, die Koordinaten laufen links von 1 bis 8 und unten von h bis a; Figuren und letzter Zug drehen mit. Das Üben zeigt das Brett in der gerade gewählten Richtung. Die Richtung wird nicht gespeichert.
 
 ## 6. Einstellungen
 
@@ -164,6 +165,7 @@ Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die da
 ## 16. Grafische Ansicht
 
 - `--gui` startet einen kleinen Webserver auf 127.0.0.1 (`--port`, Standard 8000) und zeigt: Brett mit gezeichneten Figuren und Feldkoordinaten (links 8 bis 1, unten a bis h), Eröffnungsname, Zugfolge, Tabelle der Buchzüge (anklickbar), zurück, Anfang, Suche, Brettfarbe.
+- Die Schaltfläche „Drehen“ zeigt das Brett aus Sicht von Schwarz und wieder zurück: Figuren, Koordinaten, Markierung und Pfeile drehen mit. Sie bleibt auch beim Üben.
 - Pfeile auf dem Brett zeigen die Buchzüge, breiter bei höherem Anteil; abschaltbar.
 - Mit `--compare B`: Tabelle mit „A %“ und „B %“, Pfeile beider Bücher nebeneinander in zwei Farben, und die Schaltfläche „Unterschiede“ mit der Liste aus Abschnitt 8 (höchstens 2000 Zeilen, Klick springt zur Stellung). Ein zweites Buch lässt sich nur beim Start angeben, nicht im Browser.
 - `--window` zeigt dieselbe Seite in einem eigenen Fenster (braucht pywebview).
@@ -187,4 +189,5 @@ Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die da
 - Wahl: `--lang en|de` für einen Lauf, sonst die Einstellung `language`, sonst Englisch. Die Systemsprache spielt keine Rolle.
 - In der Oberfläche wechselt `s` die Sprache sofort und speichert sie.
 - Eingaben (Suche, Üben, `--from`) nehmen immer beide Sprachen an.
-- Unverändert bleiben die Wörter der argparse-Fehlermeldungen und der Befehlspalette von Textual (englisch).
+- Deutsch sind auch die Meldungen zu falschen oder fehlenden Optionen („bkx: Fehler: …“, „Aufruf: …“) und die Befehlspalette (`Ctrl+P`): Befehle, Erklärungen, Suchfeld, „keine Treffer“ und die Meldungen dieser Befehle. Die Namen der Textual-Farbschemata bleiben.
+- Die Befehlspalette zeigt unter „Tasten“ die Tastenübersicht von BookXP (wie `?`).

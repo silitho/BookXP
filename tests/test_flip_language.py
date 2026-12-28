@@ -1,0 +1,105 @@
+"""SPEC 5 and 16 (turning the board) and SPEC 18 (command palette, wrong options)."""
+import chess
+import pytest
+from textual.command import CommandPalette
+from textual.widgets import Static
+
+from bkx import cli, core, web
+from bkx.app import BkxApp, DrillScreen, KeysScreen, board_text
+from test_app import run
+from test_core import after, make_bin
+
+
+@pytest.fixture()
+def book(tmp_path):
+    return core.open_source(make_bin(tmp_path / "a.bin", [(after(), "e2e4", 1)]))
+
+
+@pytest.mark.parametrize("tall", [True, False])
+def test_flipped_coordinates(tall):
+    lines = board_text(chess.Board(), "blau", tall, flipped=True).plain.split("\n")
+    assert [line[0] for line in lines[:-1] if line[0] != " "] == list("12345678")
+    assert lines[-1].split() == list("hgfedcba")
+
+
+def test_flipped_pieces():
+    board = chess.Board("7k/8/8/8/8/8/8/Q6K w - - 0 1")  # queen on a1
+    first = board_text(board, "blau", False, flipped=True).plain.split("\n")[0]
+    assert first.rstrip().endswith("♛") and "♚" in first  # h1 left, a1 right
+
+
+def test_flip_key(book):
+    app = BkxApp(book)
+
+    def shown():
+        return app.query_one("#board", Static).render().plain.split("\n")[-1].split()[0]
+
+    async def script(pilot):
+        assert shown() == "a"
+        await pilot.press("f")
+        assert shown() == "h"
+        await pilot.press("u")
+        assert isinstance(app.screen, DrillScreen)
+        drill = app.screen.query_one("#drillboard", Static).render().plain
+        assert drill.split("\n")[-1].split()[0] == "h"
+        await pilot.press("escape", "f")
+        assert shown() == "a"
+
+    run(app, script)
+
+
+def test_web_page_has_flip():
+    page = web.PAGE.read_text(encoding="utf-8")
+    assert 'id="flip"' in page and "Flip board" in web.PAGE_TEXT
+
+
+@pytest.mark.parametrize("args,words", [
+    (["--nonsense"], "unbekannte Argumente: --nonsense"),
+    (["--port", "abc"], "Argument --port: ungültiger int-Wert: 'abc'"),
+    (["--port"], "Argument --port: ein Argument erwartet"),
+    (["--theme", "pink"], "Argument --theme: ungültige Auswahl: 'pink'"),
+])
+def test_wrong_options_in_german(book, capsys, args, words):
+    with pytest.raises(SystemExit) as stop:
+        cli.main([str(book.path), "--lang", "de", *args])
+    err = capsys.readouterr().err
+    assert stop.value.code == 2 and "Aufruf: bkx" in err and "bkx: Fehler: " in err and words in err
+
+
+def test_missing_file_and_english_stays(book, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--lang", "de"])
+    assert "Diese Argumente fehlen: DATEI" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        cli.main(["--nonsense", str(book.path)])
+    err = capsys.readouterr().err
+    assert "usage: bkx" in err and "error: unrecognized arguments" in err
+
+
+@pytest.mark.parametrize("language,titles,placeholder,nothing", [
+    ("en", {"Theme", "Quit", "Keys", "Screenshot"}, "Search for commands…", "No matches found"),
+    ("de", {"Farbschema", "Ende", "Tasten", "Bildschirmfoto"}, "Befehl suchen …", "Keine Treffer."),
+])
+def test_command_palette(book, language, titles, placeholder, nothing):
+    core.use_language(language)
+    app = BkxApp(book)
+
+    async def script(pilot):
+        assert titles <= {c.title for c in app.get_system_commands(app.screen)}
+        await pilot.press("ctrl+p")
+        await pilot.pause()
+        assert isinstance(app.screen, CommandPalette)
+        assert app.screen.query_one("CommandInput").placeholder == placeholder
+        await pilot.press(*"qqqq")
+        await pilot.pause(1.5)
+        options = app.screen.query_one("CommandList")
+        prompt = options.get_option_at_index(0).prompt
+        assert getattr(prompt, "renderable", prompt).plain == nothing
+        await pilot.press("escape")
+        await pilot.pause()
+        keys = next(c for c in app.get_system_commands(app.screen) if c.title in ("Keys", "Tasten"))
+        keys.callback()
+        await pilot.pause()
+        assert isinstance(app.screen, KeysScreen)
+
+    run(app, script)

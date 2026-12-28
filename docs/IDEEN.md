@@ -229,4 +229,7 @@ Früher unter „Offen“, inzwischen entschieden oder erledigt:
 
 ## 9. Offen
 
+- Brett drehen, um ein Buch aus Sicht von Schwarz anzusehen: erledigt in 0.10.0 ([ME-658](https://linear.app/merdmann/issue/ME-658))
+- Befehlspalette und Meldungen zu falschen Optionen auf Deutsch: erledigt in 0.10.0 ([ME-659](https://linear.app/merdmann/issue/ME-659))
+- Release auf GitHub mit fertiger Mac-Datei ([ME-660](https://linear.app/merdmann/issue/ME-660))
 - Ein echtes SPRT-Match mit zwei Büchern ([ME-615](https://linear.app/merdmann/issue/ME-615/buch-tuning-mit-benchlab-prufen-gewichte-anpassen-alt-gegen-neu-per))

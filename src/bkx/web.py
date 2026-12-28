@@ -16,7 +16,7 @@ from .i18n import tr
 
 PAGE = Path(__file__).parent / "data" / "web.html"
 # the words of the page, in English; the page gets them in the current language
-PAGE_TEXT = ("Differences", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position",
+PAGE_TEXT = ("Differences", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board",
              "Search: FEN, ECO, moves or name, then Enter", "Search", "missing", "Move", "Games", "Weight",
              "No moves.", "Comparing …", "After", "{n} differences; positions only in A: {a}, only in B: {b}",
              " (stopped at the position limit)", "Name", "Moves", "in file", "yes", "no", "No hits.",

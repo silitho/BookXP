@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 (28.12.2026)
+
+- Flip the board to see a book from Black's side: key `f` in the terminal interface, button “Flip board” in the graphical view. Coordinates, the marked last move and the arrows turn with it.
+- With German chosen, the command palette (`Ctrl+P`) and the messages about wrong or missing options are German too. “Keys” in the palette opens BookXP's own key list.
+
 ## 0.8.6 (28.12.2026)
 
 The graphical view (`--gui`, `--window`) can rate the book moves with an engine (button “Engine”) and practise lines (button “Practise”). It takes `--engine` and `--movetime`. Requests coming from other web pages are refused.
