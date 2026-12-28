@@ -508,8 +508,8 @@ GERMAN = {
         'Engine: bewertet die Züge der angezeigten Stellung; ? markiert einen schwachen Zug.',
     'Practise: play the line yourself, the book answers. An empty input shows the book moves.':
         'Üben: die Linie selbst spielen, das Buch antwortet. Eine leere Eingabe zeigt die Buchzüge.',
-    'Arrows and board colour: switch the arrows off, choose the colour.':
-        'Pfeile und Brettfarbe: Pfeile abschalten, Farbe wählen.',
+    'Arrows, language (EN, DE) and board colour: switch the arrows off, choose language and colour.':
+        'Pfeile, Sprache (EN, DE) und Brettfarbe: Pfeile abschalten, Sprache und Farbe wählen.',
     'Differences: with two books (--compare), the moves in which they differ.':
         'Unterschiede: bei zwei Büchern (--compare) die Züge, in denen sie sich unterscheiden.',
     'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.':

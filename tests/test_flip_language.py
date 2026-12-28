@@ -1,4 +1,8 @@
 """SPEC 5 and 16 (turning the board) and SPEC 18 (command palette, wrong options)."""
+import json
+import threading
+import urllib.error
+
 import chess
 import pytest
 from textual.command import CommandPalette
@@ -8,6 +12,7 @@ from bkx import cli, core, i18n, web
 from bkx.app import BkxApp, DrillScreen, KeysScreen, board_text
 from test_app import run
 from test_core import after, make_bin
+from test_jja_web import get
 
 
 @pytest.fixture()
@@ -174,3 +179,25 @@ def test_web_help():
     page = web.PAGE.read_text(encoding="utf-8")
     assert 'id="help"' in page and "<dialog" in page and '"?"' in page
     assert set(web.PAGE_TEXT) <= set(i18n.GERMAN)
+
+
+def test_web_language_button(book):
+    """SPEC 16: EN and DE on the page; the choice applies at once and is saved."""
+    core.use_language(None)
+    httpd = web.make_server(book, 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        assert json.loads(get(url + "/api/info"))["lang"] == "en"
+        for language, turn, help_word in (("de", "Weiß am Zug", "Hilfe"), ("en", "White to move", "Help")):
+            info = json.loads(get(url + f"/api/language?lang={language}"))
+            assert info["lang"] == language and info["text"]["Help"] == help_word
+            assert core.load_setting("language") == language
+            assert json.loads(get(url + "/api/position"))["turn"] == turn
+        with pytest.raises(urllib.error.HTTPError):
+            get(url + "/api/language?lang=fr")
+        assert core.load_setting("language") == "en"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert 'id="language"' in web.PAGE.read_text(encoding="utf-8")

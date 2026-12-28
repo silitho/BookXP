@@ -17,9 +17,9 @@ main{display:flex;flex-wrap:wrap;gap:20px;padding:16px;align-items:flex-start}
 #board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:4px;overflow:hidden}
 #board div{aspect-ratio:1;background:var(--light)}#board div.d{background:var(--dark)}#board div.m{background:var(--last)}
 dialog{max-width:560px;background:#1e1e1e;color:inherit;border:1px solid #555;border-radius:8px}dialog::backdrop{background:#000a}dialog li{margin-bottom:6px}dialog h2{margin:0;font-size:18px}
-#themebox{position:relative;display:flex}
-#themes{position:absolute;top:calc(100% + 4px);right:0;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:100%;padding:4px;background:#1e1e1e;border:1px solid #555;border-radius:6px}
-#themes button{border-color:transparent;text-align:left;white-space:nowrap}#themes button:hover,#themes button:focus{background:#0a5a9c}
+.menu{position:relative;display:flex}
+.list{position:absolute;top:calc(100% + 4px);right:0;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:100%;padding:4px;background:#1e1e1e;border:1px solid #555;border-radius:6px}
+.list button{border-color:transparent;text-align:left;white-space:nowrap}.list button:hover,.list button:focus{background:#0a5a9c}
 .swatch{display:inline-block;width:.8em;height:.8em;margin-right:.45em;border-radius:2px;background:linear-gradient(135deg,var(--l) 50%,var(--d) 50%)}
 #arrows.flipped{transform:rotate(180deg)}
 #board svg{display:block;width:100%;height:100%}
@@ -42,7 +42,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 <button id="rate">Engine</button><button id="practise">Practise</button>
 <button id="flip" aria-pressed="false">Flip board</button>
 <button id="help" aria-haspopup="dialog">Help</button>
-<button id="start">Start position</button><button id="back">Back</button><span id="themebox"><button id="theme" aria-haspopup="listbox" aria-expanded="false"><span class="swatch" id="swatch"></span><span id="themename"></span> ▾</button><span id="themes" role="listbox" hidden></span></span></header>
+<button id="start">Start position</button><button id="back">Back</button><span class="menu" id="languagebox"><button id="language" aria-haspopup="listbox" aria-expanded="false"><span id="languagename"></span> ▾</button><span class="list" id="languages" role="listbox" hidden></span></span><span class="menu" id="themebox"><button id="theme" aria-haspopup="listbox" aria-expanded="false"><span class="swatch" id="swatch"></span><span id="themename"></span> ▾</button><span class="list" id="themes" role="listbox" hidden></span></span></header>
 <dialog id="helpbox" aria-labelledby="helptitle"><h2 id="helptitle">Help</h2><ul id="helplist"></ul><form method="dialog"><button id="close">Close</button></form></dialog>
 <main>
 <section id="left"><div id="frame"><div id="ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
@@ -188,7 +188,7 @@ $("rate").addEventListener("click", async () => {
   $("rate").disabled = false;
 });
 function practising(on) {
-  for (const id of ["book", "diff", "rate", "practise", "start", "back", "showarrows"]) {
+  for (const id of ["languagebox", "book", "diff", "rate", "practise", "start", "back", "showarrows"]) {
     const e = id === "showarrows" ? $(id).parentNode : $(id);
     e.hidden = on || (id === "diff" && !info.other);
   }
@@ -259,44 +259,44 @@ function theme(name) {
   $("themename").textContent = info.themeNames[name];
   $("theme").setAttribute("aria-label", tr("Board colour") + ": " + info.themeNames[name]);
 }
-function themeMenu(open) {
-  $("themes").hidden = !open;
-  $("theme").setAttribute("aria-expanded", open);
-  if (open) $("themes").querySelector('[aria-selected="true"]').focus();
+// a button with a list below it, usable with the mouse and the keyboard
+function menu(name, listId, current) {
+  const box = $(name + "box"), button = $(name), list = $(listId);
+  const open = on => {
+    list.hidden = !on;
+    button.setAttribute("aria-expanded", on);
+    if (on) list.querySelector('[aria-selected="true"]').focus();
+  };
+  button.addEventListener("click", () => {
+    for (const o of list.children) o.setAttribute("aria-selected", o.dataset.value === current());
+    open(list.hidden);
+  });
+  list.addEventListener("click", () => { open(false); button.focus(); });
+  box.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !list.hidden) { open(false); button.focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (list.hidden) return button.click();
+      const options = [...list.children], step = e.key === "ArrowDown" ? 1 : -1;
+      options[(options.indexOf(document.activeElement) + step + options.length) % options.length].focus();
+    }
+  });
+  box.addEventListener("focusout", e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
+  document.addEventListener("click", e => { if (!box.contains(e.target)) open(false); });
 }
-function themeOption(name) {
-  const option = el("button"), square = el("span");
-  square.className = "swatch"; swatch(square, name);
-  option.append(square, info.themeNames[name]);
-  option.dataset.theme = name; option.setAttribute("role", "option");
-  option.addEventListener("click", () => { theme(name); themeMenu(false); $("theme").focus(); });
-  return option;
+function option(value, content, choose) {
+  const o = el("button");
+  o.append(...content);
+  o.dataset.value = value; o.setAttribute("role", "option");
+  o.addEventListener("click", () => choose(value));
+  return o;
 }
-$("theme").addEventListener("click", () => {
-  for (const o of $("themes").children) o.setAttribute("aria-selected", o.dataset.theme === info.theme);
-  themeMenu($("themes").hidden);
-});
-$("themebox").addEventListener("keydown", e => {
-  const open = !$("themes").hidden;
-  if (e.key === "Escape" && open) { themeMenu(false); $("theme").focus(); }
-  else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    if (!open) return $("theme").click();
-    const options = [...$("themes").children], step = e.key === "ArrowDown" ? 1 : -1;
-    options[(options.indexOf(document.activeElement) + step + options.length) % options.length].focus();
-  }
-});
-$("themebox").addEventListener("focusout", e => { if (!$("themebox").contains(e.relatedTarget) && e.relatedTarget) themeMenu(false); });
-document.addEventListener("click", e => { if (!$("themebox").contains(e.target)) themeMenu(false); });
-(async () => {
-  info = await api("/api/info");
-  $("version").textContent = info.version;
-  document.title = "BookXP " + info.version;
+// everything on the page that depends on the language
+function words() {
   $("info").textContent = info.file + " · " + info.kindName + " · " + info.summary;
   if (info.other) {
     $("info").replaceChildren(el("span", "A: " + info.file), " · ", el("span", "B: " + info.other));
     $("info").firstChild.className = "a"; $("info").lastChild.className = "o";
-    $("diff").hidden = false;
   }
   document.documentElement.lang = info.lang;
   $("help").textContent = $("helptitle").textContent = tr("Help");
@@ -311,8 +311,32 @@ document.addEventListener("click", e => { if (!$("themebox").contains(e.target))
   $("board").setAttribute("aria-label", tr("Board with the shown position"));
   $("q").placeholder = tr("Search: FEN, ECO, moves or name, then Enter");
   $("q").setAttribute("aria-label", tr("Search"));
-  for (const key in info.themes) $("themes").append(themeOption(key));
+  $("languagename").textContent = info.lang.toUpperCase();
+  $("language").setAttribute("aria-label", info.languages[info.lang]);
+  for (const o of $("themes").children) o.lastChild.textContent = info.themeNames[o.dataset.value];
   theme(info.theme);
+}
+async function speak(language) {
+  const colour = info.theme;
+  info = await api("/api/language", {lang: language});
+  info.theme = colour;
+  words();
+  await show();
+  if (info.notSaved) $("message").textContent = info.notSaved;
+}
+menu("theme", "themes", () => info.theme);
+menu("language", "languages", () => info.lang);
+(async () => {
+  info = await api("/api/info");
+  $("version").textContent = info.version;
+  document.title = "BookXP " + info.version;
+  if (info.other) $("diff").hidden = false;
+  for (const key in info.themes) {
+    const square = el("span"); square.className = "swatch"; swatch(square, key);
+    $("themes").append(option(key, [square, info.themeNames[key]], theme));
+  }
+  for (const key in info.languages) $("languages").append(option(key, [key.toUpperCase()], speak));
+  words();
   show();
 })();
 </script>

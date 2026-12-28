@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.3 (28.12.2026)
+
+The graphical view has a button for the language (`EN`, `DE`). The page changes at once and the choice is saved, as in the settings of the terminal interface.
+
 ## 0.10.2 (28.12.2026)
 
 Help in the application: the graphical view has a button “Help” (also key `?`). In the terminal interface “? Help” comes first in the key line, also lists `?` and `Ctrl+P` and scrolls on small windows.

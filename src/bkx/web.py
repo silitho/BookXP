@@ -24,7 +24,7 @@ HELP = (
     'Search: FEN, ECO code, line of moves or opening name. Click a hit to jump there.',
     'Engine: rates the moves of the shown position; ? marks a weak move.',
     'Practise: play the line yourself, the book answers. An empty input shows the book moves.',
-    'Arrows and board colour: switch the arrows off, choose the colour.',
+    'Arrows, language (EN, DE) and board colour: switch the arrows off, choose language and colour.',
     'Differences: with two books (--compare), the moves in which they differ.',
     'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.',
 )
@@ -123,12 +123,16 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
                 engine_command: list[str] | None = None, movetime: float = 0.5) -> ThreadingHTTPServer:
     drills: dict[str, engine.Drill] = {}
     drilling, rating = threading.Lock(), threading.Lock()  # one engine at a time
-    openings = core.Openings.load()
-    info = {"version": __version__, "file": source.path.name, "kind": source.kind, "summary": source.summary(), "kindName": tr(source.kind),
-            "theme": theme or core.load_theme(), "themes": core.THEMES,
-            "other": other.path.name if other else "", "help": HELP,
-            "lang": i18n.language(), "themeNames": {key: tr(name) for key, name in THEME_NAMES.items()},
-            "text": {text: tr(text) for text in PAGE_TEXT}}
+    def texts() -> tuple[core.Openings, dict]:
+        """Everything on the page that depends on the language."""
+        openings = core.Openings.load()
+        return openings, {"version": __version__, "file": source.path.name, "kind": source.kind, "summary": source.summary(), "kindName": tr(source.kind),
+                "theme": theme or core.load_theme(), "themes": core.THEMES,
+                "other": other.path.name if other else "", "help": HELP, "languages": i18n.LANGUAGES,
+                "lang": i18n.language(), "themeNames": {key: tr(name) for key, name in THEME_NAMES.items()},
+                "text": {text: tr(text) for text in PAGE_TEXT}}
+
+    openings, info = texts()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -144,6 +148,7 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
             self.wfile.write(data)
 
         def do_GET(self):
+            nonlocal openings, info
             port_number = self.server.server_address[1]
             # a foreign page could point its own name at 127.0.0.1
             if self.headers.get("Host") not in (f"127.0.0.1:{port_number}", f"localhost:{port_number}"):
@@ -157,6 +162,17 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
                 if url.path == "/":
                     return self.send(200, PAGE.read_text(encoding="utf-8"), "text/html")
                 if url.path == "/api/info":
+                    return self.send(200, info)
+                if url.path == "/api/language":
+                    language = query.get("lang", "")
+                    if language not in i18n.LANGUAGES:
+                        return self.send(400, {"error": "language"})
+                    core.use_language(language)
+                    openings, info = texts()
+                    try:
+                        core.save_setting("language", language)
+                    except OSError as error:
+                        return self.send(200, info | {"notSaved": tr("Not saved: {error}", error=error)})
                     return self.send(200, info)
                 if url.path == "/api/position":
                     return self.send(200, position(source, openings, query.get("moves", ""),
