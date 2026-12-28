@@ -31,7 +31,7 @@ In der Terminal-Oberfläche wächst das Brett mit dem Fenster: Große Fenster be
 
 ## Grafische Ansicht
 
-`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren, Feldkoordinaten und aufklappbarem Baum der Buchzüge; „Brett drehen“ (in der Terminal-Oberfläche Taste `f`) zeigt es aus Sicht von Schwarz. Knöpfe wählen Sprache (`EN`, `DE`) und Brettfarbe; „Hilfe“ (oder `?`, auch im Terminal) erklärt die Bedienung. Die Seite meldet, wenn sie BookXP nicht erreicht. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`). Auch dort bewertet eine Engine die Züge („Engine“, mit `--engine pfad/zu/sice`) und lassen sich Linien üben („Üben“).
+`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren, Feldkoordinaten und aufklappbarem Baum der Buchzüge; „Brett drehen“ (in der Terminal-Oberfläche Taste `f`) zeigt es aus Sicht von Schwarz. Unter dem Brett geht es an den Anfang, zurück oder vor, dort wird ein Zug eingegeben, der beste Buchzug der Engine und die bekannten Varianten gezeigt. Knöpfe wählen Sprache (`EN`, `DE`) und Brettfarbe; „Hilfe“ (oder `?`, auch im Terminal) erklärt die Bedienung. Die Seite meldet, wenn sie BookXP nicht erreicht. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`). Auch dort bewertet eine Engine die Züge („Engine“, mit `--engine pfad/zu/sice`) und lassen sich Linien üben („Üben“).
 
 ## CTG, ABK, OBK
 

@@ -214,3 +214,16 @@ def test_start_closes_tree(source):
         assert tree.cursor_node is tree.root
 
     run(app, script)
+
+
+def test_key_bar_is_short(source):
+    """SPEC 5: the key bar names back, help, search and quit only; the other keys still work."""
+    app = BkxApp(source)
+
+    async def script(pilot):
+        shown = {b.binding.key for b in app.screen.active_bindings.values() if b.binding.show}
+        assert shown == {"left", "question_mark", "slash", "q"}
+        await pilot.press("s")
+        assert isinstance(app.screen, SettingsScreen)
+
+    run(app, script)

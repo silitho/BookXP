@@ -132,3 +132,11 @@ def test_web_tree(server):
     assert "Tree" in info["text"] and any(line.startswith("Tree:") for line in info["help"])
     below = json.loads(get(server + "/api/position?moves=e2e4"))
     assert below["fen"].split()[1::4] == ["b", "1"]
+
+
+def test_web_frames(server):
+    """SPEC 16: three frames with headings."""
+    page = get(server + "/")
+    assert all(f'id="{name}"' in page for name in ("boardtitle", "treetitle", "movestitle"))
+    text = json.loads(get(server + "/api/info"))["text"]
+    assert {"Position", "Tree", "Moves", "Practise"} <= set(text)

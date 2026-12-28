@@ -102,6 +102,18 @@ def eval_report(source: core.Source, cmd, movetime=0.5, positions=100, progress=
 RIGHT, NOT_IN_BOOK, UNREADABLE = "right", "not in book", "unreadable"
 
 
+def read_move(board: chess.Board, text: str) -> chess.Move | None:
+    """A typed move, SAN with English or German piece letters or UCI; None if there is none."""
+    for candidate in (text, text.translate(core._ENGLISH)):
+        candidate = candidate.replace("0", "O")
+        for parse in (board.parse_san, board.parse_uci):
+            try:
+                return parse(candidate) or None
+            except ValueError:
+                pass
+    return None
+
+
 class Drill:
     """Play the side to move; the book answers."""
 
@@ -120,18 +132,8 @@ class Drill:
         self.missed = True  # looking it up does not count as knowing it
         return [core.san(self.board, m.move) for m in self.source.moves(self.board)]
 
-    def _read(self, text: str) -> chess.Move | None:
-        for candidate in (text, text.translate(core._ENGLISH)):
-            candidate = candidate.replace("0", "O")
-            for parse in (self.board.parse_san, self.board.parse_uci):
-                try:
-                    return parse(candidate) or None
-                except ValueError:
-                    pass
-        return None
-
     def try_move(self, text: str) -> str:
-        move = self._read(text.strip())
+        move = read_move(self.board, text.strip())
         if move is None:
             return UNREADABLE
         if move not in {m.move for m in self.source.moves(self.board)}:

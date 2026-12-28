@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.20 (28.12.2026)
+
+The graphical view uses the space below the board: buttons for start, back, forward and flip, a field for typing moves, the engine’s best book move and the known variations of the opening.
+
+## 0.10.19 (28.12.2026)
+
+In the graphical view board, tree and moves stand in three frames of the same height; tree and move table scroll inside their frame.
+
+## 0.10.18 (28.12.2026)
+
+The key bar of the terminal interface shows only Back, Help, Search and Quit; all other keys work as before and are listed in the help (`?`).
+
+## 0.10.17 (28.12.2026)
+
+The key bar of the terminal interface also shows `s` Settings.
+
 ## 0.10.16 (28.12.2026)
 
 In iTerm2, Ghostty and kitty the terminal interface shows the board as a picture with the figures of the graphical view. Apple’s Terminal keeps the figures drawn with characters.

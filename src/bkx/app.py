@@ -400,16 +400,16 @@ class BkxApp(App):
         Binding("left", "back", "Back", priority=True),
         Binding("home", "start", "Start", priority=True, show=False),
         Binding("slash", "search", "Search", key_display="/"),
-        Binding("f", "flip", "Flip"),
-        Binding("v", "compare", "Compare"),
-        Binding("l", "gaps", "Gaps"),
+        Binding("f", "flip", "Flip", show=False),
+        Binding("v", "compare", "Compare", show=False),
+        Binding("l", "gaps", "Gaps", show=False),
         Binding("i", "stats", "Statistics", show=False),
         Binding("w", "versus", "Versions", show=False),
-        Binding("p", "check", "Check"),
+        Binding("p", "check", "Check", show=False),
         Binding("c", "clean", "Clean", show=False),
         Binding("e", "export", "Export", show=False),
-        Binding("g", "engine", "Engine"),
-        Binding("u", "drill", "Practise"),
+        Binding("g", "engine", "Engine", show=False),
+        Binding("u", "drill", "Practise", show=False),
         Binding("s", "settings", "Settings", show=False),
         Binding("q", "quit", "Quit"),
     ]
@@ -446,7 +446,7 @@ class BkxApp(App):
                 yield Tree(tr("Start position"), data=[], id="tree")
             with Vertical(id="right", classes="panel"):
                 yield DataTable(id="moves", cursor_type="row", cursor_foreground_priority="renderable")
-        yield Footer()
+        yield Footer(show_command_palette=False)
 
     def board_widget(self, id: str):
         return PictureBoard(*self.images, id=id) if self.images else Static(id=id)

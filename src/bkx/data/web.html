@@ -10,7 +10,26 @@ body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#141414;color:#e4e4
 header{padding:10px 16px;background:#242f38;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 header b{font-size:18px}header small{font-size:13px;font-weight:400;color:#b8c4cc}#info{color:#b8c4cc;margin-right:auto}
 main{display:flex;flex-wrap:wrap;gap:20px;padding:16px;align-items:flex-start;max-width:1560px;margin:0 auto}
-#left{flex:1 1 320px;max-width:520px}#treebox{flex:1 1 300px;box-sizing:border-box;padding:8px;border:1px solid #2c2c2c;border-radius:8px;max-height:calc(100vh - 100px);overflow:auto}#right{flex:1 1 340px;min-width:0}
+#left{flex:1 1 320px;max-width:520px}#treebox{flex:1 1 300px;max-height:calc(100vh - 100px)}
+.box{box-sizing:border-box;display:flex;flex-direction:column;border:1px solid #333;border-radius:8px;padding:0 12px 12px}
+.box h3{margin:0 -12px 12px;padding:8px 12px;font-size:14px;border-bottom:1px solid #333;border-radius:8px 8px 0 0;background:#1c2329}
+#tree{overflow:auto;min-height:0;flex:1}
+#name,#line,#turn{display:block}#frame{max-width:390px;margin:0 auto}#left p{margin:8px 0}#feedback:empty{display:none}
+.nav{display:flex;gap:6px;margin:8px 0}.nav button{flex:1;padding:6px 2px;font-size:13px;white-space:nowrap}
+.extra{border-top:1px solid #333;padding-top:8px}.extra h4{margin:0;font-size:13px;color:#b8c4cc}.extra p{margin:4px 0 8px}
+#evaltext b{font-size:22px;margin-right:10px}
+#variations button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:2px 0;text-align:left}
+#variations button:hover{background:#0a5a9c}#variations span:last-child{white-space:nowrap}
+button:disabled{opacity:.4;cursor:default}
+/* side by side: three frames of the same height, tree and list scroll inside */
+@media (min-width:900px){
+body{height:100vh;display:flex;flex-direction:column}
+main{flex:1;min-height:0;box-sizing:border-box;width:100%;flex-wrap:nowrap;align-items:stretch}
+#left,#right{min-height:0;overflow:auto}#left>*{flex:none}
+#frame{width:100%;max-width:clamp(250px,100vh - 635px,390px)}main.practice{justify-content:center}main.practice #left{flex:0 1 520px}#treebox{max-height:none;min-height:0}
+#right{overflow:hidden}#book{flex:1;min-height:0;display:flex;flex-direction:column}#message{margin:0}
+#list{flex:1;min-height:0;overflow:auto}#list th{position:sticky;top:0;background:#141414}
+}#right{flex:1 1 340px;min-width:0}
 #frame{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;color:#b8c4cc;font-size:13px;line-height:1.2}
 #ranks{display:grid;grid-template-rows:repeat(8,1fr);align-items:center}
 #files{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);text-align:center}
@@ -43,25 +62,27 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 <header><b>BookXP <small id="version"></small></b><span id="info"></span>
 <button id="diff" hidden>Differences</button><label><input type="checkbox" id="showarrows" checked><span id="arrowlabel">Arrows</span></label>
 <button id="rate">Engine</button><button id="practise">Practise</button>
-<button id="flip" aria-pressed="false">Flip board</button>
 <button id="help" aria-haspopup="dialog">Help</button>
-<button id="start">Start position</button><button id="back">Back</button><span class="menu" id="languagebox"><button id="language" aria-haspopup="listbox" aria-expanded="false"><span id="languagename"></span> ▾</button><span class="list" id="languages" role="listbox" hidden></span></span><span class="menu" id="themebox"><button id="theme" aria-haspopup="listbox" aria-expanded="false"><span class="swatch" id="swatch"></span><span id="themename"></span> ▾</button><span class="list" id="themes" role="listbox" hidden></span></span></header>
+<span class="menu" id="languagebox"><button id="language" aria-haspopup="listbox" aria-expanded="false"><span id="languagename"></span> ▾</button><span class="list" id="languages" role="listbox" hidden></span></span><span class="menu" id="themebox"><button id="theme" aria-haspopup="listbox" aria-expanded="false"><span class="swatch" id="swatch"></span><span id="themename"></span> ▾</button><span class="list" id="themes" role="listbox" hidden></span></span></header>
 <dialog id="helpbox" aria-labelledby="helptitle"><h2 id="helptitle">Help</h2><ul id="helplist"></ul><form method="dialog"><button id="close">Close</button></form></dialog>
 <main>
-<section id="left"><div id="frame"><div id="ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+<section id="left" class="box"><h3 id="boardtitle"></h3><div id="frame"><div id="ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
 <div id="wrap"><div id="board" role="img" aria-label="Board with the shown position"></div>
 <svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg></div>
 <div id="files" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div>
-<p><b id="name"></b><br><span id="line"></span><br><span id="turn"></span></p></section>
-<nav id="treebox"><ul id="tree"></ul></nav>
-<section id="right">
-<p id="message" role="status"></p>
-<div id="drill" hidden><form id="try"><input id="answer" autocomplete="off"></form>
+<div class="nav"><button id="start"></button><button id="back"></button><button id="forward"></button><button id="flip" aria-pressed="false"></button></div>
+<div id="drill"><form id="try"><input id="answer" autocomplete="off"></form>
 <p id="feedback" role="status"></p></div>
+<p><b id="name"></b><span id="line"></span><span id="turn"></span></p>
+<div id="evaluation" class="extra"><h4>Engine</h4><p id="evaltext"></p></div>
+<div id="known" class="extra"><h4 id="knowntitle"></h4><div id="variations"></div></div></section>
+<nav id="treebox" class="box"><h3 id="treetitle"></h3><ul id="tree"></ul></nav>
+<section id="right" class="box"><h3 id="movestitle"></h3>
+<p id="message" role="status"></p>
 <div id="book">
 <form id="search"><input id="q" placeholder="Search: FEN, ECO, moves or name, then Enter" aria-label="Search"></form>
-<table><thead id="head"></thead><tbody id="rows"></tbody></table>
-<p id="empty"></p>
+<div id="list"><table><thead id="head"></thead><tbody id="rows"></tbody></table>
+<p id="empty"></p></div>
 </div>
 </section>
 </main>
@@ -69,7 +90,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 "use strict";
 const PIECES = {"p": "<path d=\"M31 79c2-12 11-16 12-28h14c1 12 10 16 12 28z\"/><circle cx=\"50\" cy=\"38\" r=\"14\"/><path d=\"M24 88h52v-9H24z\"/>", "r": "<path d=\"M32 79l4-39h28l4 39zM28 18h11v8h6v-8h10v8h6v-8h11v22H28z\"/><path d=\"M24 88h52v-9H24z\"/>", "n": "<path d=\"M30 79c0-20 17-25 17-38-8 6-15 13-22 11-6-2-5-9-1-14l15-19 3-9 8 8c20 3 27 24 25 61z\"/><circle class=\"e\" cx=\"42\" cy=\"31\" r=\"3\"/><path d=\"M24 88h52v-9H24z\"/>", "b": "<path d=\"M31 79c1-9 9-12 10-19-9-9-9-24 9-40 18 16 18 31 9 40 1 7 9 10 10 19z\"/><circle cx=\"50\" cy=\"15\" r=\"6\"/><path class=\"l\" d=\"M50 34v16M42 42h16\"/><path d=\"M24 88h52v-9H24z\"/>", "q": "<path d=\"M30 79l-10-46 15 17 2-27 13 23 13-23 2 27 15-17-10 46z\"/><circle cx=\"19\" cy=\"29\" r=\"5\"/><circle cx=\"37\" cy=\"18\" r=\"5\"/><circle cx=\"63\" cy=\"18\" r=\"5\"/><circle cx=\"81\" cy=\"29\" r=\"5\"/><path d=\"M24 88h52v-9H24z\"/>", "k": "<path d=\"M31 79C12 58 22 38 42 44l8 8 8-8c20-6 30 14 11 35z\"/><path d=\"M46 10h8v8h8v8h-8v18h-8V26h-8v-8h8z\"/><path d=\"M24 88h52v-9H24z\"/>"};
 const $ = id => document.getElementById(id);
-let info, last, fen = "", moves = [], ratings = null, drill = null, shown = 0, flipped = false, thinking = null;
+let trail = [], trailStart = "", info, last, fen = "", moves = [], ratings = null, drill = null, shown = 0, flipped = false, thinking = null;
 const tr = text => info.text[text] || text;
 
 function el(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
@@ -194,7 +215,7 @@ async function syncTree() {
   }
   const name = item.querySelector(":scope > .name");
   name.classList.add("at"); name.setAttribute("aria-current", "true");
-  const box = $("treebox"), a = name.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const box = $("tree"), a = name.getBoundingClientRect(), b = box.getBoundingClientRect();
   // only the tree scrolls, never the page
   if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - box.clientHeight / 2;
 }
@@ -207,11 +228,24 @@ function plantTree() {
 async function show() {
   ratings = null; moveOn();
   $("message").textContent = "";
+  $("feedback").textContent = "";
+  // going back keeps the line, so that "forward" can follow it again
+  if (fen !== trailStart || moves.some((m, i) => trail[i] !== m)) { trail = moves.slice(); trailStart = fen; }
   const p = await api("/api/position", {fen: fen, moves: moves.join(",")});
   drawPosition(p);
   drawArrows(p);
   last = p;
   table(p);
+  $("back").disabled = !moves.length;
+  $("forward").disabled = moves.length >= trail.length && !p.moves.length;
+  evaluation();
+  $("variations").replaceChildren(...p.variations.map(v => {
+    const button = el("button");
+    button.append(el("span", v.eco + " " + v.name), el("span", v.line));
+    button.addEventListener("click", () => { fen = ""; moves = v.moves.slice(); show(); });
+    return button;
+  }));
+  $("known").hidden = !p.variations.length;
   await syncTree();
 }
 function table(p) {
@@ -236,7 +270,20 @@ function table(p) {
   fillRatings();
   $("empty").textContent = p.moves.length ? "" : tr("No moves.");
 }
+// the best rated book move, below the board
+function evaluation() {
+  // "+0.30" or "#3" / "#-3" (mate for or against the mover)
+  const worth = text => text[0] !== "#" ? Number(text) : text[1] === "-" ? -1000 - text.slice(1) : 1000 - text.slice(1);
+  const rated = last.moves.filter(m => ratings && ratings[m.uci])
+    .map(m => ({san: m.san, text: ratings[m.uci].text}))
+    .sort((a, b) => worth(b.text) - worth(a.text));
+  if (!rated.length) { $("evaltext").textContent = tr("Press Engine to rate the position."); return; }
+  const [best, ...others] = rated;
+  $("evaltext").replaceChildren(el("b", best.text), tr("Best book move: {move}").replace("{move}", best.san),
+    el("br"), others.slice(0, 3).map(r => r.san + " " + r.text).join(" · "));
+}
 function fillRatings() {
+  if (ratings) evaluation();
   for (const text of $("rows").querySelectorAll("[data-uci]")) {
     const rating = ratings && ratings[text.dataset.uci];
     text.textContent = rating ? rating.text + (rating.weak ? " ?" : "") : "";
@@ -261,10 +308,14 @@ $("start").addEventListener("click", async () => {
   // the tree starts over too
   opened.clear(); opened.add("");
   await plantTree();
-  $("treebox").scrollTop = 0;
+  $("tree").scrollTop = 0;
   show();
 });
 $("back").addEventListener("click", () => { moves.pop(); show(); });
+$("forward").addEventListener("click", () => {
+  const next = moves.length < trail.length ? trail[moves.length] : last.moves.length && last.moves[0].uci;
+  if (next) { moves.push(next); show(); }
+});
 $("showarrows").addEventListener("change", () => drawArrows(last));
 $("rate").addEventListener("click", async () => {
   moveOn();
@@ -295,14 +346,26 @@ $("rate").addEventListener("click", async () => {
   }
   $("rate").disabled = false;
 });
+function placeholder(practice) {
+  $("answer").placeholder = practice ? tr("Your move, then Enter (empty: show the book moves)") : tr("Your move, then Enter (e.g. Nf3)");
+  $("answer").setAttribute("aria-label", $("answer").placeholder);
+}
 function practising(on) {
   // the bar keeps its places, so the button that ends practising does not move
-  for (const id of ["languagebox", "diff", "rate", "start", "back", "showarrows"])
+  for (const id of ["languagebox", "diff", "rate", "start", "back", "forward", "showarrows"])
     (id === "showarrows" ? $(id).parentNode : $(id)).style.visibility = on ? "hidden" : "";
   $("practise").textContent = on ? tr("End practice") : tr("Practise");
   $("book").hidden = on;
   $("treebox").hidden = on;  // it would show the book moves
-  $("drill").hidden = !on;
+  // practising happens below the board, so the moves have no frame of their own
+  $("right").hidden = on;
+  document.querySelector("main").classList.toggle("practice", on);
+  $("boardtitle").textContent = on ? tr("Practise") : tr("Position");
+  // they would show the book moves
+  $("evaluation").hidden = on; if (on) $("known").hidden = true;
+  $("feedback").textContent = "";
+  $("answer").disabled = false;
+  placeholder(on);
 }
 function drillStep(p) {
   drill = p;
@@ -325,8 +388,17 @@ $("practise").addEventListener("click", async () => {
 });
 $("try").addEventListener("submit", async e => {
   e.preventDefault();
-  const q = $("answer").value.trim(), id = drill.id;
+  const q = $("answer").value.trim(), id = drill && drill.id;
   $("answer").value = "";
+  if (!drill) {
+    if (!q) return;
+    try {
+      const move = await api("/api/move", {fen: fen, moves: moves.join(","), q: q});
+      moves.push(move.uci);
+      await show();
+    } catch (error) { $("feedback").textContent = error.message; }
+    return;
+  }
   try {
     const p = await api("/api/drill", {id: id, q: q});
     if (drill && drill.id === id) drillStep(p);
@@ -413,11 +485,15 @@ function words() {
   $("close").textContent = tr("Close");
   $("helplist").replaceChildren(...info.help.map(text => el("li", tr(text))));
   $("diff").textContent = tr("Differences"); $("arrowlabel").textContent = tr("Arrows");
-  $("flip").textContent = tr("Flip board"); $("start").textContent = tr("Start position"); $("back").textContent = tr("Back");
+  $("start").textContent = "⏮ " + tr("Start"); $("back").textContent = "◀ " + tr("Back");
+  $("forward").textContent = tr("Forward") + " ▶"; $("flip").textContent = "⟲ " + tr("Flip");
+  $("flip").title = tr("Flip board");
+  $("knowntitle").textContent = tr("Known variations");
   $("rate").textContent = tr("Engine"); $("practise").textContent = tr("Practise");
-  $("answer").placeholder = tr("Your move, then Enter (empty: show the book moves)");
-  $("answer").setAttribute("aria-label", $("answer").placeholder);
+  placeholder(!!drill);
   $("treebox").setAttribute("aria-label", tr("Tree"));
+  $("boardtitle").textContent = drill ? tr("Practise") : tr("Position"); $("treetitle").textContent = tr("Tree");
+  $("movestitle").textContent = tr("Moves");
   $("themes").setAttribute("aria-label", tr("Board colour"));
   $("board").setAttribute("aria-label", tr("Board with the shown position"));
   $("q").placeholder = tr("Search: FEN, ECO, moves or name, then Enter");

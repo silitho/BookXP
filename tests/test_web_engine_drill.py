@@ -143,3 +143,23 @@ def test_page(start):
     page = start()("/")[1]
     for element in ('id="rate"', 'id="practise"', 'id="drill"', 'id="answer"'):
         assert element in page
+
+
+def test_typed_move(start):
+    """SPEC 16: a move typed below the board, German or English letters or UCI."""
+    api = start()
+    for text in ("Nf3", "Sf3", "g1f3"):
+        assert api("/api/move", q=text) == (200, {"uci": "g1f3"})
+    code, reply = api("/api/move", q="e5")
+    assert code == 400 and reply["error"] == "There is no such move here."
+
+
+def test_known_variations(start):
+    """SPEC 16: at most six named openings that continue the moves on the board."""
+    reply = start()("/api/position", moves="e2e4,e7e5")[1]
+    found = reply["variations"]
+    assert 0 < len(found) <= 6
+    assert all(v["moves"][:2] == ["e2e4", "e7e5"] and len(v["moves"]) > 2 for v in found)
+    assert len({v["name"].split(":")[0].split(",")[0] for v in found}) == len(found)
+    # in turns over the next moves: not all of them start the same way
+    assert len({v["moves"][0] for v in start()("/api/position")[1]["variations"]}) > 1

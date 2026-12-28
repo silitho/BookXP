@@ -498,14 +498,26 @@ GERMAN = {
         'Hilfe',
     'Click a move in the table to play it. Arrows on the board show the book moves; the wider, the more often.':
         'Ein Klick auf einen Zug in der Tabelle führt ihn aus. Pfeile auf dem Brett zeigen die Buchzüge; je breiter, desto häufiger.',
-    'Start position, Back: go to the beginning or one move back.':
-        'Grundstellung, Zurück: an den Anfang oder einen Zug zurück.',
-    "Flip board: see the position from Black's side.":
-        'Brett drehen: die Stellung aus Sicht von Schwarz sehen.',
+    'Below the board: go to the beginning, back or forward, flip the board.':
+        'Unter dem Brett: an den Anfang, zurück oder vor, Brett drehen.',
+    'Type a move below the board and press Enter to play it.':
+        'Unter dem Brett einen Zug eingeben und Enter drücken, um ihn auszuführen.',
+    'Known variations: named openings from this position. A click shows the line.':
+        'Bekannte Varianten: benannte Eröffnungen ab dieser Stellung. Ein Klick zeigt die Zugfolge.',
+    'Forward':
+        'Vor',
+    'Known variations':
+        'Bekannte Varianten',
+    'Best book move: {move}':
+        'Bester Buchzug: {move}',
+    'Press Engine to rate the position.':
+        '„Engine“ bewertet die Stellung.',
+    'Your move, then Enter (e.g. Nf3)':
+        'Zug eingeben, z. B. Sf3, dann Enter',
     'Search: FEN, ECO code, line of moves or opening name. Click a hit to jump there.':
         'Suchen: FEN, ECO-Code, Zugfolge oder Eröffnungsname. Ein Klick auf einen Treffer springt dorthin.',
-    'Engine: rates the moves of the shown position; ? marks a weak move.':
-        'Engine: bewertet die Züge der angezeigten Stellung; ? markiert einen schwachen Zug.',
+    'Engine: rates the moves of the shown position, the best one also below the board; ? marks a weak move.':
+        'Engine: bewertet die Züge der gezeigten Stellung, den besten auch unter dem Brett; ? markiert einen schwachen Zug.',
     'Practise: play the line yourself, the book answers. An empty input shows the book moves.':
         'Üben: die Linie selbst spielen, das Buch antwortet. Eine leere Eingabe zeigt die Buchzüge.',
     'Tree: ▸ opens the book moves below a move; a click on a move jumps there.':

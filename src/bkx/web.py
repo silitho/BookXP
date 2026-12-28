@@ -20,16 +20,17 @@ PAGE = Path(__file__).parent / "data" / "web.html"
 HELP = (
     'Click a move in the table to play it. Arrows on the board show the book moves; the wider, the more often.',
     'Tree: ▸ opens the book moves below a move; a click on a move jumps there.',
-    'Start position, Back: go to the beginning or one move back.',
-    "Flip board: see the position from Black's side.",
+    'Below the board: go to the beginning, back or forward, flip the board.',
+    'Type a move below the board and press Enter to play it.',
+    'Known variations: named openings from this position. A click shows the line.',
     'Search: FEN, ECO code, line of moves or opening name. Click a hit to jump there.',
-    'Engine: rates the moves of the shown position; ? marks a weak move.',
+    'Engine: rates the moves of the shown position, the best one also below the board; ? marks a weak move.',
     'Practise: play the line yourself, the book answers. An empty input shows the book moves.',
     'Arrows, language (EN, DE) and board colour: switch the arrows off, choose language and colour.',
     'Differences: with two books (--compare), the moves in which they differ.',
     'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.',
 )
-PAGE_TEXT = HELP + ("Differences", "Tree", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board", "Help", "Close", "No connection to BookXP. Is it still running? Then reload the page.",
+PAGE_TEXT = HELP + ("Differences", "Start", "Forward", "Flip", "Known variations", "Best book move: {move}", "Press Engine to rate the position.", "Your move, then Enter (e.g. Nf3)", "There is no such move here.", "Position", "Tree", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board", "Help", "Close", "No connection to BookXP. Is it still running? Then reload the page.",
              "Search: FEN, ECO, moves or name, then Enter", "Search", "missing", "Move", "Games", "Weight",
              "No moves.", "Comparing …", "After", "{n} differences; positions only in A: {a}, only in B: {b}",
              " (stopped at the position limit)", "Name", "Moves", "in file", "yes", "no", "No hits.",
@@ -73,7 +74,29 @@ def position(source: core.Source, openings: core.Openings, moves: str = "", fen:
         rows += [{"uci": uci, "san": core.san(board, m.move), "percent": None, "b": round(m.percent),
                   "weight": 0, "games": 0, "white": 0, "draws": 0, "black": 0}
                  for uci, m in second.items() if uci not in own]
-    return view(board, openings) | {"moves": rows}
+    return view(board, openings) | {"moves": rows, "variations": variations(board, openings, source)}
+
+
+def variations(board: chess.Board, openings: core.Openings, source: core.Source, limit: int = 6) -> list[dict]:
+    """Named openings that go on from the moves on the board, the book's next moves first."""
+    played = board.move_stack
+    if board.root() != chess.Board():
+        return []
+    families: dict[str, core.Opening] = {}
+    for entry in openings.entries:
+        if len(entry.moves) > len(played) and entry.moves[:len(played)] == played:
+            family = entry.name.split(":")[0].split(",")[0]
+            if family not in families or len(entry.moves) < len(families[family].moves):
+                families[family] = entry
+    order = [m.move for m in source.moves(board)]
+    rank = lambda o: (order.index(o.moves[len(played)]) if o.moves[len(played)] in order else len(order), len(o.moves), o.eco)
+    # in turns over the next moves, so that one move does not fill the whole list
+    turn, ranked = {}, []
+    for entry in sorted(families.values(), key=rank):
+        nth = turn[entry.moves[len(played)]] = turn.get(entry.moves[len(played)], -1) + 1
+        ranked.append((nth, rank(entry), entry))
+    return [{"eco": o.eco, "name": o.name, "line": core.line_text(o.moves[len(played):], board),
+             "moves": [m.uci() for m in o.moves]} for _, _, o in sorted(ranked, key=lambda r: r[:2])[:limit]]
 
 
 def book_moves(source: core.Source, board: chess.Board) -> list[chess.Move]:
@@ -196,6 +219,12 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
                 if url.path == "/api/position":
                     return self.send(200, position(source, openings, query.get("moves", ""),
                                                    query.get("fen", ""), other))
+                if url.path == "/api/move":
+                    board = board_at(query.get("moves", ""), query.get("fen", ""))
+                    move = engine.read_move(board, query.get("q", "").strip())
+                    if not move:
+                        return self.send(400, {"error": tr("There is no such move here.")})
+                    return self.send(200, {"uci": move.uci()})
                 if url.path == "/api/rate":
                     board = board_at(query.get("moves", ""), query.get("fen", ""))
                     with rating:

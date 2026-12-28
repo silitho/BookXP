@@ -229,4 +229,5 @@ def test_web_practice_is_toggled_in_the_header():
     page = web.PAGE.read_text(encoding="utf-8")
     header, rest = page.split("</header>")
     assert 'id="practise"' in header and 'id="stop"' not in page
-    assert rest.split("<script>")[0].count("<button") == 1  # Close in the help
+    buttons = rest.split("<script>")[0]
+    assert buttons.count("<button") == 5  # Close in the help, four to move about below the board
