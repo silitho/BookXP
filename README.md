@@ -1,0 +1,63 @@
+# BookXP (Book Explorer)
+
+A small terminal tool to browse chess opening books: Polyglot `.bin`, PGN and EPD. It never changes a file it opened; anything written goes to a new file.
+
+## Install
+
+Python 3.9 or newer.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -U pip
+.venv/bin/pip install -e ".[web,test]"
+```
+
+## Use
+
+```sh
+.venv/bin/bkx path/to/book.bin        # or .pgn / .epd
+.venv/bin/bkx book.bin --web          # in the browser at http://127.0.0.1:8000
+```
+
+`--theme blau|holz|gruen|grau`, `--ply N` (PGN depth, default 40), `--port N` (default 8000; a port in use is reported). The user interface is in German. See [help.md](help.md) for the keys.
+
+The core (`bkx.core`) can be imported without the user interface.
+
+## Graphical view
+
+`bkx book.bin --gui` serves a page at http://127.0.0.1:8000 with drawn pieces and board coordinates. `--window` shows it in its own window (`pip install -e ".[window]"`).
+
+## CTG, ABK, OBK
+
+With [jja](https://crates.io/crates/jja) installed (`cargo install jja`), BookXP opens these books too; `--export new.bin` converts them for good.
+
+## Analyse and write
+
+```sh
+bkx a.bin --compare b.bin            # differences
+bkx a.bin --gaps games.pgn           # frequent moves the book lacks
+bkx a.bin --stats
+bkx a.bin --check                    # and --clean new.bin
+bkx games.pgn --export book.bin --depth 24 --min-share 2
+bkx a.bin --merge b.bin --export merged.bin
+bkx a.bin --tune games.pgn --export tuned.bin
+bkx a.bin --eval --engine path/to/sice --movetime 1
+```
+
+`--stats` and `--gaps` walk from the initial position and say how many games begin elsewhere.
+
+Add `--print` to get the result as text instead of the interface.
+
+## Single file
+
+`tools/build_app.sh` builds `build/bkx` (about 20 MB, runs without an installed Python, including `--web`, `--gui` and `--window`).
+
+## Test
+
+```sh
+.venv/bin/pytest
+```
+
+## License
+
+GPL-3.0-or-later (it builds on python-chess, which is GPL-3). Third-party data: [THIRD_PARTY.md](THIRD_PARTY.md).

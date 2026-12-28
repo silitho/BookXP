@@ -1,0 +1,63 @@
+# BookXP (Book Explorer)
+
+Ein kleines Terminal-Werkzeug zum Ansehen von Eröffnungsbüchern: Polyglot `.bin`, PGN und EPD. Es ändert nie eine geöffnete Datei; Geschriebenes geht in eine neue Datei.
+
+## Installieren
+
+Python 3.9 oder neuer.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -U pip
+.venv/bin/pip install -e ".[web,test]"
+```
+
+## Benutzen
+
+```sh
+.venv/bin/bkx pfad/zum/buch.bin       # oder .pgn / .epd
+.venv/bin/bkx buch.bin --web          # im Browser unter http://127.0.0.1:8000
+```
+
+`--theme blau|holz|gruen|grau`, `--ply N` (Tiefe bei PGN, Standard 40), `--port N` (Standard 8000; ein belegter Port wird gemeldet). Die Tasten stehen in [help.md](help.md).
+
+Der Kern (`bkx.core`) lässt sich ohne Oberfläche importieren.
+
+## Grafische Ansicht
+
+`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren und Feldkoordinaten. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`).
+
+## CTG, ABK, OBK
+
+Mit installiertem [jja](https://crates.io/crates/jja) (`cargo install jja`) öffnet BookXP auch diese Bücher; `--export neu.bin` wandelt sie dauerhaft um.
+
+## Auswerten und schreiben
+
+```sh
+bkx a.bin --compare b.bin            # Unterschiede
+bkx a.bin --gaps partien.pgn         # häufige Züge, die fehlen
+bkx a.bin --stats
+bkx a.bin --check                    # und --clean neu.bin
+bkx partien.pgn --export buch.bin --depth 24 --min-share 2
+bkx a.bin --merge b.bin --export zusammen.bin
+bkx a.bin --tune partien.pgn --export neu.bin
+bkx a.bin --eval --engine pfad/zu/sice --movetime 1
+```
+
+`--stats` und `--gaps` gehen von der Grundstellung aus und melden, wie viele Partien woanders beginnen.
+
+Mit `--print` kommt das Ergebnis als Text statt in der Oberfläche.
+
+## Eine einzige Datei
+
+`tools/build_app.sh` baut `build/bkx` (etwa 20 MB, ohne installiertes Python lauffähig, auch mit `--web`, `--gui` und `--window`).
+
+## Testen
+
+```sh
+.venv/bin/pytest
+```
+
+## Lizenz
+
+GPL-3.0-or-later (BookXP baut auf python-chess auf, das unter GPL-3 steht). Fremde Daten: [THIRD_PARTY.md](THIRD_PARTY.md).

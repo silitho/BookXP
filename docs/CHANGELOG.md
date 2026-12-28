@@ -1,0 +1,53 @@
+# Changelog
+
+## 0.5.8 (28.12.2026)
+
+The project is now in a Git repository. The handover files and old archives stay local. No change to the program.
+
+## 0.5.7 (28.12.2026)
+
+The project folder is now `BookXP`. The ideas moved to `docs/`, the handover to `docs/uebergabe/`. No change to the program.
+
+## 0.5.6 (28.12.2026)
+
+The tool is now called BookXP (before: BkX), in window titles, headings, `--version` and the documentation. The command stays `bkx`, as do the file `build/bkx` and the paths for settings and cache.
+
+## 0.5.5 (28.12.2026)
+
+The graphical view (`--gui`, `--window`) shows the board coordinates, 1–8 on the left and a–h below. The terminal interface already had them.
+
+## 0.5.4 (28.12.2026)
+
+Fixed: on macOS `--gui`, `--window` and `--web` took over a port that another program was already using on all addresses. They now report it and stop.
+
+## 0.5.3 (28.12.2026)
+
+Statistics and gaps (`--stats`, `--gaps`, `i`, `l`) say how many games do not begin in the initial position, for example games from SPRT matches.
+
+## 0.5.2 (28.12.2026)
+
+`tools/build_app.sh` now puts the single file at `build/bkx` and includes `--window`. First run on macOS.
+
+## 0.5.1 (28.12.2026)
+
+Handover: conversation log and UI mockup in `docs/uebergabe/`. No change to the program.
+
+## 0.5.0 (28.12.2026)
+
+Graphical view in the browser (`--gui`) or in its own window (`--window`), CTG, ABK and OBK books through jja.
+
+## 0.4.0 (28.12.2026)
+
+Engine evaluation of book moves (`g`, `--eval`), practising lines (`u`), reweighting a book from games (`--tune`), single-file build (`tools/build_app.sh`), key overview (`?`).
+
+## 0.3.0 (28.12.2026)
+
+Checking and cleaning (`p`, `c`, `--check`, `--clean`), export of a subtree to .bin, PGN and EPD (`e`, `--export`), merging two books (`--merge`), much faster PGN reading with a cache.
+
+## 0.2.0 (28.12.2026)
+
+Comparing two books (`v`, `--compare`), gaps against games (`l`, `--gaps`), statistics (`i`, `--stats`), text output (`--print`).
+
+## 0.1.0 (28.12.2026)
+
+First version: browse Polyglot, PGN and EPD files as a tree, search by FEN, ECO code, moves or name, opening names, four board colours (blue by default), browser view via textual-serve.

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bkx"
+version = "0.5.8"
+description = "Terminal explorer for chess opening books (Polyglot, PGN, EPD)"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.9"
+dependencies = ["chess>=1.11", "textual>=1.0"]
+
+[project.optional-dependencies]
+web = ["textual-serve>=1.1"]
+test = ["pytest"]
+window = ["pywebview>=5"]
+app = ["pyinstaller"]
+
+[project.scripts]
+bkx = "bkx.cli:main"
+bookx = "bkx.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bkx = ["data/*.tsv", "data/*.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]

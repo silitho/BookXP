@@ -1,0 +1,140 @@
+"""Engine evaluation and practising lines."""
+from __future__ import annotations
+
+import random
+import shutil
+from dataclasses import dataclass
+
+import chess
+import chess.engine
+
+from . import analysis, core
+
+WEAK = 50  # centipawns below the best result
+
+
+def command(path: str | None) -> list[str]:
+    """The engine to start: the given path, the setting or sice on the search path."""
+    chosen = path or core.load_setting("engine") or shutil.which("sice")
+    if not chosen:
+        raise core.BookError("Keine Engine gefunden. Mit --engine PFAD angeben.")
+    return [chosen]
+
+
+@dataclass
+class Rating:
+    score: chess.engine.Score  # from the mover's side
+    weak: bool
+
+    @property
+    def text(self) -> str:
+        if self.score.is_mate():
+            return f"#{self.score.mate()}"
+        return f"{self.score.score() / 100:+.2f}"
+
+
+class Engine:
+    def __init__(self, cmd: list[str], movetime: float = 0.5):
+        self.limit = chess.engine.Limit(time=movetime)
+        try:
+            self.engine = chess.engine.SimpleEngine.popen_uci(cmd)
+        except (OSError, chess.engine.EngineError) as error:
+            raise core.BookError(f"Engine startet nicht: {error}") from error
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        try:
+            self.engine.quit()
+        except chess.engine.EngineError:
+            pass
+
+    def _score(self, board, roots=None):
+        info = self.engine.analyse(board, self.limit, root_moves=roots, game=object())
+        return info["score"].pov(board.turn)
+
+    def evaluate(self, board: chess.Board, moves: list[chess.Move]) -> dict[chess.Move, Rating]:
+        try:
+            scores = {move: self._score(board, [move]) for move in moves}
+            best = max([self._score(board), *scores.values()], key=_centipawns) if moves else None
+        except chess.engine.EngineError as error:
+            raise core.BookError(f"Engine-Fehler: {error}") from error
+        return {m: Rating(s, _centipawns(best) - _centipawns(s) >= WEAK) for m, s in scores.items()}
+
+
+def _centipawns(score) -> int:
+    return score.score(mate_score=100_000)
+
+
+def eval_report(source: core.Source, cmd, movetime=0.5, positions=100, progress=None) -> analysis.Report:
+    rows, boards, seen = [], [], 0
+    with Engine(cmd, movetime) as engine:
+        for board, (moves,) in analysis.Walk([source]):
+            if not moves:
+                continue
+            if seen >= positions:
+                break
+            seen += 1
+            if progress:
+                progress(seen)
+            ratings = engine.evaluate(board, [m.move for m in moves])
+            for move, rating in ratings.items():
+                if rating.weak:
+                    rows.append([core.line_text(board.move_stack) or "Start",
+                                 core.german_san(board, move), rating.text])
+                    boards.append(board)
+    title = f"{len(rows)} schwache Züge in {seen} Stellungen"
+    return analysis.Report(title, ["Nach", "Zug", "Bewertung"], rows, boards)
+
+
+RIGHT, NOT_IN_BOOK, UNREADABLE = "right", "not in book", "unreadable"
+
+
+class Drill:
+    """Play the side to move; the book answers."""
+
+    def __init__(self, source: core.Source, board: chess.Board, rng: random.Random | None = None):
+        self.source, self.board = source, board.copy()
+        self.rng = rng or random.Random()
+        self.asked = self.first_try = 0
+        self.missed = False
+        self.reply = ""
+
+    @property
+    def done(self) -> bool:
+        return not self.source.moves(self.board)
+
+    def expected(self) -> list[str]:
+        self.missed = True  # looking it up does not count as knowing it
+        return [core.german_san(self.board, m.move) for m in self.source.moves(self.board)]
+
+    def _read(self, text: str) -> chess.Move | None:
+        for candidate in (text, text.translate(core._ENGLISH)):
+            candidate = candidate.replace("0", "O")
+            for parse in (self.board.parse_san, self.board.parse_uci):
+                try:
+                    return parse(candidate) or None
+                except ValueError:
+                    pass
+        return None
+
+    def try_move(self, text: str) -> str:
+        move = self._read(text.strip())
+        if move is None:
+            return UNREADABLE
+        if move not in {m.move for m in self.source.moves(self.board)}:
+            self.missed = True
+            return NOT_IN_BOOK
+        self.asked += 1
+        self.first_try += not self.missed
+        self.missed = False
+        self.board.push(move)
+        self.reply = ""
+        answers = self.source.moves(self.board)
+        if answers:
+            weights = [max(m.weight or m.games, 1) for m in answers]
+            answer = self.rng.choices(answers, weights)[0].move
+            self.reply = core.german_san(self.board, answer)
+            self.board.push(answer)
+        return RIGHT
