@@ -112,12 +112,12 @@ def test_epd(tmp_path):
 
 def test_opening_names():
     o = core.Openings.load()
-    assert o.name(after("e4", "e5", "Nf3", "Nc6", "Bb5")) == ("C60", "Ruy Lopez")
+    assert o.name(after("e4", "e5", "Nf3", "Nc6", "Bb5")) == ("C60", "Spanische Partie")
     b = after("e4", "e5", "Nf3", "Nc6", "Bb5")
     for san in ("a6", "Ba4", "Nf6", "O-O", "Be7", "h3", "h6", "a3", "a5"):
         b.push_san(san)
     eco, name = o.name(b)  # not in the list: last named position applies
-    assert eco.startswith("C") and "Ruy Lopez" in name
+    assert eco.startswith("C") and "Spanische Partie" in name
 
 
 def test_german_notation():
@@ -153,17 +153,17 @@ def test_search_eco(book):
 @pytest.mark.parametrize("q", ["1.e4 e5 2.Sf3 Sc6 3.Lb5", "e4 e5 Nf3 Nc6 Bb5", "1. e4 e5 2. Nf3 Nc6 3. Bb5"])
 def test_search_moves(book, q):
     hit, = search(q, book)
-    assert hit.name == "Ruy Lopez" and not hit.in_book
+    assert hit.name == "Spanische Partie" and not hit.in_book
     assert hit.moves[-1].uci() == "f1b5"
 
 
 def test_search_name(book):
     hits = search("lopez BERLIN", book)
-    assert hits and all("Berlin" in h.name and "Lopez" in h.name for h in hits)
+    assert hits and all("Berlin" in h.name and "Spanische Partie" in h.name for h in hits)
     # "in the book" means the position has book moves (SPEC 4)
-    king = [h for h in search("king's pawn game", book) if h.name == "King's Pawn Game"]
+    king = [h for h in search("king's pawn game", book) if h.name == "Königsbauernspiel"]
     assert king and any(h.in_book for h in king)
-    sic = [h for h in search("sicilian defense", book) if h.name == "Sicilian Defense"]
+    sic = [h for h in search("sicilian defense", book) if h.name == "Sizilianische Verteidigung"]
     assert sic and not sic[0].in_book
     assert search("xyzzy", book) == []
     assert search("   ", book) == []

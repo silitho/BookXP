@@ -69,7 +69,7 @@ class SearchScreen(ModalScreen):
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog"):
-            yield Input(placeholder="FEN, Zugfolge, ECO-Code oder Name (englisch), dann Enter", id="query")
+            yield Input(placeholder="FEN, Zugfolge, ECO-Code oder Name (deutsch oder englisch), dann Enter", id="query")
             yield Static("", id="count")
             yield DataTable(id="hits", cursor_type="row")
 
@@ -95,14 +95,17 @@ class SearchScreen(ModalScreen):
 class SettingsScreen(ModalScreen):
     BINDINGS = [Binding("escape", "dismiss", "Schließen")]
 
-    def __init__(self, current: str):
+    def __init__(self, current: str, names: str):
         super().__init__()
-        self.current = current
+        self.current, self.names = current, names
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog small"):
-            yield Static("Einstellungen: Brettfarbe")
-            yield OptionList(*(Option(name, id=theme) for theme, name in THEME_NAMES.items()))
+            yield Static("Einstellungen")
+            yield OptionList(
+                *(Option(f"Brettfarbe: {name}", id=theme) for theme, name in THEME_NAMES.items()),
+                *(Option(f"Eröffnungsnamen: {name}" + (" ✓" if code == self.names else ""), id=f"names:{code}")
+                  for code, name in core.NAME_LANGUAGES.items()))
 
     def on_mount(self) -> None:
         options = self.query_one(OptionList)
@@ -243,7 +246,7 @@ class BkxApp(App):
     Screen.narrow #middle, Screen.narrow #right { height: 14; }
     ModalScreen { align: center middle; }
     .dialog { width: 90%; height: 80%; border: round $accent; background: $surface; padding: 0 1; }
-    .small { width: 40; height: 10; }
+    .small { width: 44; height: 11; }
     .ask { height: 7; }
     .keys { width: 52; height: 19; overflow-y: auto; }
     """
@@ -273,7 +276,8 @@ class BkxApp(App):
         self.other = other
         self.report = report
         self.engine_command, self.movetime = engine_command, movetime
-        self.openings = core.Openings.load()
+        self.names = core.load_names()
+        self.openings = core.Openings.load(self.names)
         self.board_theme = theme_name or core.load_theme()
         self.board = chess.Board()
         self.shown: list[core.BookMove] = []
@@ -589,16 +593,24 @@ class BkxApp(App):
         self.refresh_position(keep_ratings=True)
 
     def action_settings(self) -> None:
-        def apply(theme: str | None) -> None:
-            if theme:
-                self.board_theme = theme
-                try:
-                    core.save_theme(theme)
-                except OSError as error:
-                    self.notify(f"Nicht gespeichert: {error}", severity="warning")
-                self.draw_board()
+        def apply(choice: str | None) -> None:
+            if not choice:
+                return
+            try:
+                if choice.startswith("names:"):
+                    self.names = choice.removeprefix("names:")
+                    core.use_names(self.names)  # reports follow too
+                    self.openings = core.Openings.load(self.names)
+                    self.refresh_position(keep_ratings=True)
+                    core.save_setting("names", self.names)
+                else:
+                    self.board_theme = choice
+                    self.draw_board()
+                    core.save_theme(choice)
+            except OSError as error:
+                self.notify(f"Nicht gespeichert: {error}", severity="warning")
 
-        self.push_screen(SettingsScreen(self.board_theme), apply)
+        self.push_screen(SettingsScreen(self.board_theme, self.names), apply)
 
     def check_action(self, action: str, parameters) -> bool:
         # the keys of the main view must not fire while a dialog is open

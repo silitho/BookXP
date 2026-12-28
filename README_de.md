@@ -19,7 +19,7 @@ python3 -m venv .venv
 .venv/bin/bkx buch.bin --web          # im Browser unter http://127.0.0.1:8000
 ```
 
-`--theme blau|holz|gruen|grau`, `--ply N` (Tiefe bei PGN, Standard 40), `--port N` (Standard 8000; ein belegter Port wird gemeldet). Die Tasten stehen in [help.md](help.md).
+`--theme blau|holz|gruen|grau`, `--names de|en` (Sprache der Eröffnungsnamen, Standard Deutsch), `--ply N` (Tiefe bei PGN, Standard 40), `--port N` (Standard 8000; ein belegter Port wird gemeldet). Die Tasten stehen in [help.md](help.md).
 
 Der Kern (`bkx.core`) lässt sich ohne Oberfläche importieren.
 

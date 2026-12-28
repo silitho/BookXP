@@ -13,6 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bkx", description="Eröffnungsbücher im Terminal ansehen.")
     parser.add_argument("file", help="Buch oder Stellungen: .bin, .pgn, .epd (mit jja: .ctg, .abk, .obk)")
     parser.add_argument("--theme", choices=core.THEMES, help="Brettfarbe für diesen Lauf")
+    parser.add_argument("--names", choices=core.NAME_LANGUAGES, help="Sprache der Eröffnungsnamen für diesen Lauf")
     parser.add_argument("--ply", type=int, default=40, help="Tiefe beim Lesen von PGN (Standard 40)")
     parser.add_argument("--compare", metavar="BUCH", help="mit einem zweiten Buch vergleichen")
     parser.add_argument("--gaps", metavar="PGN", help="Lücken gegenüber Partien suchen")
@@ -41,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--print braucht --compare, --gaps, --stats, --check oder --eval")
     if (args.merge or args.tune) and not args.export:
         parser.error("--merge und --tune brauchen --export")
+    core.use_names(args.names)
     try:
         if args.web:
             return serve(args, argv if argv is not None else sys.argv[1:])

@@ -19,13 +19,15 @@
 | `g` | Engine bewertet die Züge der Stellung |
 | `u` | ab hier üben |
 | `?` | alle Tasten |
-| `s` | Einstellungen (Brettfarbe) |
+| `s` | Einstellungen (Brettfarbe, Sprache der Eröffnungsnamen) |
 | `Esc` | Dialog schließen |
 | `q` | Ende |
 
 Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
-**Suchen:** FEN, ECO-Code (`C65`), Zugfolge (`1.e4 e5 2.Sf3` oder `e4 e5 Nf3`) oder Teile des englischen Namens (`ruy berlin`). In der Ergebnisliste springt `Enter` zur Stellung. „in Datei“ heißt: Zur Stellung gibt es Züge (bei EPD: die Stellung steht in der Datei).
+**Suchen:** FEN, ECO-Code (`C65`), Zugfolge (`1.e4 e5 2.Sf3` oder `e4 e5 Nf3`) oder Teile des deutschen oder englischen Namens (`spanische berliner`, `ruy berlin`). In der Ergebnisliste springt `Enter` zur Stellung. „in Datei“ heißt: Zur Stellung gibt es Züge (bei EPD: die Stellung steht in der Datei).
+
+**Eröffnungsnamen** sind deutsch. Englisch: in den Einstellungen (`s`) oder mit `--names en`. Eigennamen und Bezeichnungen ohne gebräuchliche deutsche Form bleiben, wie sie sind.
 
 **EPD:** Die Liste steht über dem Baum. Der Baum wächst nur, wenn die Zwischenstellungen in der Datei stehen.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (28.12.2026)
+
+Opening names are shown in German. English stays available: setting `s`, or `--names en`. The search finds both languages.
+
 ## 0.5.8 (28.12.2026)
 
 The project is now in a Git repository. The handover files and old archives stay local. No change to the program.

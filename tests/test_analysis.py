@@ -58,13 +58,13 @@ def test_stats(books):
     s = analysis.stats(books[0])
     assert (s.positions, s.moves, s.depth) == (3, 5, 2)
     assert round(s.average, 2) == 1.67
-    assert s.families["King's Pawn Game"] == 1 and s.families["Queen's Pawn Game"] == 1
+    assert s.families["Königsbauernspiel"] == 1 and s.families["Damenbauernspiel"] == 1
 
 
 def test_stats_epd(tmp_path):
     (tmp_path / "a.epd").write_text(f"{after('e4', 'c5').epd()}\n{after('e4', 'c5', 'Nf3').epd()}\n")
     s = analysis.stats(core.open_source(tmp_path / "a.epd"))
-    assert s.positions == 2 and s.families == {"Sicilian Defense": 2}
+    assert s.positions == 2 and s.families == {"Sizilianische Verteidigung": 2}
 
 
 @pytest.mark.parametrize("args,expect", [

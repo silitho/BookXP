@@ -25,6 +25,8 @@ Jede Quelle liefert zu einer Stellung eine Liste von Buchzügen.
 ## 3. Eröffnungsnamen
 
 - Datensatz: lichess-org/chess-openings (CC0), Namen englisch.
+- Angezeigt werden die Namen auf Deutsch (Standard) oder Englisch: Einstellung `names` (`de`, `en`), in der Oberfläche unter `s`, für einen Lauf `--names de|en`. Das gilt auch für `--gui`, `--window`, Suche, Statistik und die Namensspalte bei EPD.
+- Die deutschen Namen entstehen aus den englischen: bekannte Eröffnungen aus einer Tabelle („Spanische Partie“, „Sizilianische Verteidigung“, „Abgelehntes Damengambit“), sonst nach der Art der Linie („Najdorf-Variante“, „Marshall-Angriff“, „Abtauschvariante“). Züge im Namen haben deutsche Figurenbuchstaben. Eigennamen und Bezeichnungen ohne gebräuchliche deutsche Form bleiben.
 - Name einer Stellung = Eintrag für genau diese Stellung; gibt es keinen, gilt der letzte benannte Name entlang der gespielten Züge.
 
 ## 4. Suche
@@ -34,7 +36,7 @@ Eine Eingabe, in dieser Reihenfolge gedeutet:
 1. **FEN** (enthält `/`; vier bis sechs Felder): springt zu dieser Stellung. Ungültige FEN: keine Treffer.
 2. **ECO-Code** (`A00` bis `E99`): alle Eröffnungen mit diesem Code.
 3. **Zugfolge** ab der Grundstellung, mit oder ohne Zugnummern, Figurenbuchstaben deutsch (K D T L S) oder englisch (K Q R B N).
-4. **Name:** alle Wörter müssen im Namen vorkommen, Groß- und Kleinschreibung egal.
+4. **Name:** alle Wörter müssen im deutschen oder im englischen Namen vorkommen, Groß- und Kleinschreibung egal.
 
 Jeder Treffer zeigt ECO, Name, Züge und ob die Stellung in der Datei vorkommt (Züge vorhanden oder, bei EPD, Stellung enthalten).
 
@@ -49,6 +51,7 @@ Jeder Treffer zeigt ECO, Name, Züge und ob die Stellung in der Datei vorkommt (
 ## 6. Einstellungen
 
 - Brettfarbe: Blau (Standard), Holz, Grün, Grau.
+- Sprache der Eröffnungsnamen: Deutsch (Standard) oder Englisch.
 - Gespeichert in `~/.config/bkx/config.json` (oder dem Pfad in `BKX_CONFIG`). Eine fehlende oder kaputte Datei ergibt die Standardwerte.
 
 | Farbe | hell | dunkel | letzter Zug |

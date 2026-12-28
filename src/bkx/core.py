@@ -11,12 +11,14 @@ import re
 import shutil
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import chess
 import chess.pgn
 import chess.polyglot
+
+from . import names
 
 THEMES = {  # light square, dark square, last move
     "blau": ("#7d98ad", "#4f6b83", "#8a7a2e"),
@@ -25,6 +27,8 @@ THEMES = {  # light square, dark square, last move
     "grau": ("#909090", "#646464", "#3f74a8"),
 }
 DEFAULT_THEME = "blau"
+NAME_LANGUAGES = {"de": "Deutsch", "en": "Englisch"}
+DEFAULT_NAMES = "de"
 _GERMAN = str.maketrans("QRBN", "DTLS")
 _ENGLISH = str.maketrans("DTLS", "QRBN")
 
@@ -425,32 +429,58 @@ def open_source(path, max_ply: int = 40, progress=None) -> Source:
 @dataclass
 class Opening:
     eco: str
-    name: str
+    name: str  # in the language of this collection
     moves: list[chess.Move]
     board: chess.Board
+    english: str = ""
+    german: str = ""
+
+
+_names_for_this_run: str | None = None
+
+
+def use_names(language: str | None) -> None:
+    """Overrides the saved language of the opening names, for this run."""
+    global _names_for_this_run
+    _names_for_this_run = language
+
+
+def load_names() -> str:
+    language = _names_for_this_run or load_setting("names")
+    return language if language in NAME_LANGUAGES else DEFAULT_NAMES
 
 
 class Openings:
-    _cache: "Openings | None" = None
+    _cache: "dict[str, Openings]" = {}
 
     def __init__(self, entries: list[Opening]):
         self.entries = entries
         self.by_key = {key(o.board): o for o in entries}
 
     @classmethod
-    def load(cls) -> "Openings":
-        if cls._cache is None:
-            entries = []
-            for letter in "abcde":
-                text = (Path(__file__).parent / "data" / f"{letter}.tsv").read_text(encoding="utf-8")
-                for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
-                    board = chess.Board()
-                    for token in row["pgn"].split():
-                        if not token.endswith("."):
-                            board.push_san(token)
-                    entries.append(Opening(row["eco"], row["name"], list(board.move_stack), board))
-            cls._cache = cls(entries)
-        return cls._cache
+    def load(cls, language: str | None = None) -> "Openings":
+        language = language or load_names()
+        if language not in cls._cache:
+            if language == "de":
+                entries = [replace(o, name=o.german) for o in cls.load("en").entries]
+            else:
+                entries = cls._read()
+            cls._cache[language] = cls(entries)
+        return cls._cache[language]
+
+    @staticmethod
+    def _read() -> list[Opening]:
+        entries = []
+        for letter in "abcde":
+            text = (Path(__file__).parent / "data" / f"{letter}.tsv").read_text(encoding="utf-8")
+            for row in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
+                board = chess.Board()
+                for token in row["pgn"].split():
+                    if not token.endswith("."):
+                        board.push_san(token)
+                entries.append(Opening(row["eco"], row["name"], list(board.move_stack), board,
+                                       row["name"], names.german(row["name"])))
+        return entries
 
     def name(self, board: chess.Board) -> tuple[str, str] | None:
         """ECO and name of the position or of the last named one before it."""
@@ -504,7 +534,7 @@ def search(query: str, source: Source, openings: Openings) -> list[Hit]:
 
     words = query.casefold().split()
     return [hit(o.board, o.moves, o.eco, o.name) for o in openings.entries
-            if all(w in o.name.casefold() for w in words)]
+            if any(all(w in text.casefold() for w in words) for text in (o.german, o.english))]
 
 
 # --- settings ----------------------------------------------------------------

@@ -19,7 +19,7 @@ python3 -m venv .venv
 .venv/bin/bkx book.bin --web          # in the browser at http://127.0.0.1:8000
 ```
 
-`--theme blau|holz|gruen|grau`, `--ply N` (PGN depth, default 40), `--port N` (default 8000; a port in use is reported). The user interface is in German. See [help.md](help.md) for the keys.
+`--theme blau|holz|gruen|grau`, `--names de|en` (language of the opening names, default German), `--ply N` (PGN depth, default 40), `--port N` (default 8000; a port in use is reported). The user interface is in German. See [help.md](help.md) for the keys.
 
 The core (`bkx.core`) can be imported without the user interface.
 
