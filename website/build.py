@@ -8,10 +8,11 @@ documentation page comes from help.md and help_de.md. --release and --date name 
 the download buttons point to; .github/workflows/pages.yml passes the latest one. Needs the
 Python package "markdown-it-py" (in .venv, it comes with Textual).
 """
-import argparse, html, re, shutil
+import argparse, html, json, re, shutil, zipfile
 from pathlib import Path
 from markdown_it import MarkdownIt
 from helpdoc import sections
+import fetch_runtime
 
 HERE = Path(__file__).resolve().parent
 SRC, ROOT, OUT = HERE / 'src', HERE.parent, HERE / 'site'
@@ -87,7 +88,21 @@ def build():
     (OUT / 'de').mkdir(parents=True)
     for f in ('style.css', 'favicon.svg'):
         shutil.copy(SRC / f, OUT / f)
-    shutil.copytree(SRC / 'img', OUT / 'img')
+    for folder in ('img', 'demo', 'vendor'):
+        shutil.copytree(SRC / folder, OUT / folder)
+    # BookXP for the terminal on the home page: the program, Python and its packages
+    cache, runtime = fetch_runtime.fetch(), OUT / 'vendor' / 'pyodide'
+    runtime.mkdir()
+    for name in fetch_runtime.RUNTIME + list(fetch_runtime.WHEELS):
+        shutil.copy2(cache / name, runtime / name)
+    (runtime / 'wheels.json').write_text(json.dumps(list(fetch_runtime.WHEELS)))
+    with zipfile.ZipFile(OUT / 'demo' / 'bkx.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted((ROOT / 'src' / 'bkx').rglob('*')):
+            if path.is_file() and '__pycache__' not in path.parts and path.name != 'web.html':
+                archive.write(path, path.relative_to(ROOT / 'src'))
+    with zipfile.ZipFile(OUT / 'demo' / 'bkx.zip', 'a', zipfile.ZIP_DEFLATED) as archive:
+        archive.write(SRC / 'demo' / 'demo.py', 'demo.py')
+    (OUT / 'demo' / 'demo.py').unlink()
     (OUT / '.nojekyll').touch()
     fname = lambda p: 'index.html' if p == 'home' else p + '.html'
     for i, lang in enumerate(('de', 'en')):
@@ -96,7 +111,7 @@ def build():
             text = docs(lang) if page == 'docs' else (SRC / f'{page}.html').read_text()
             text = text.replace('{{nav}}', nav(page, lang)) + (SRC / 'footer.html').read_text()
             text = re.sub(r'(?s)\[\[(.*?)\|\|(.*?)\]\]', r'\1' if lang == 'de' else r'\2', text)
-            text = text.replace('{{img}}', up + 'img/')
+            text = text.replace('{{img}}', up + 'img/').replace('{{up}}', up)
             text = re.sub(r'\{\{(\w+)\}\}', lambda m: frag.get(m[1], m[0]), text)
             text = re.sub(r'\{\{u:(\w+)\}\}', lambda m: fname(m[1]), text)
             alt = f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{fname(page)}">'

@@ -6,7 +6,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['website/**', help.md, help_de.md, pyproject.toml, .github/workflows/pages.yml]
+    paths: ['website/**', 'src/bkx/**', help.md, help_de.md, pyproject.toml, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:

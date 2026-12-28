@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.23 (28.12.2026)
+
+Website only: the home page can start BookXP itself in the browser (Pyodide and xterm.js), with a small sample book from lichess.org games. The features page shows that BookXP runs in the terminal and in the browser.
+
 ## 0.10.20 (28.12.2026)
 
 The graphical view uses the space below the board: buttons for start, back, forward and flip, a field for typing moves, the engine’s best book move and the known variations of the opening.
