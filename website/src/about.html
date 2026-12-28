@@ -1,6 +1,23 @@
-<header class="band dark hero sub page">{{nav}}<h1>[[Über BookXP||About BookXP]]</h1></header>
-<section class="band"><div class="prose">
-<p>[[BookXP (Book Explorer) ist ein kleines Werkzeug zum Ansehen von Schach-Eröffnungsbüchern. Es soll klein und schnell sein.||BookXP (Book Explorer) is a small tool for looking into chess opening books. The aim is to be small and fast.]]</p>
-<p>[[Es gehört zur selben Familie wie die Schach-Engine <a href="https://silitho.github.io/SiCE/de/index.html">SiCE</a> und das Testwerkzeug <a href="https://silitho.github.io/BenchLab/de/index.html">BenchLab</a>, läuft aber für sich.||It belongs to the same family as the chess engine <a href="https://silitho.github.io/SiCE/">SiCE</a> and the testing tool <a href="https://silitho.github.io/BenchLab/">BenchLab</a>, but runs on its own.]]</p>
-<p>[[BookXP baut auf <a href="https://github.com/niklasf/python-chess">python-chess</a> und <a href="https://github.com/Textualize/textual">Textual</a> auf. Die Eröffnungsnamen stammen von <a href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</a> (CC0).||BookXP is built on <a href="https://github.com/niklasf/python-chess">python-chess</a> and <a href="https://github.com/Textualize/textual">Textual</a>. The opening names come from <a href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</a> (CC0).]]</p>
-<p>[[Fehler und Wünsche: <a href="{{repo}}/issues">Issues auf GitHub</a>.||Bugs and wishes: <a href="{{repo}}/issues">issues on GitHub</a>.]]</p></div></section>
+<header class="band dark hero sub page">{{nav}}<h1>[[Über BookXP||About BookXP]]</h1>
+<p class="lead">[[BookXP, der Book Explorer, zeigt, was in einem Schach-Eröffnungsbuch steht. Klein, schnell und auf deinem eigenen Rechner.||BookXP, the Book Explorer, shows what is inside a chess opening book. Small, fast and on your own computer.]]</p></header>
+
+<section class="band"><h2>[[Vom Buch zur Antwort||From book to answer]]</h2>
+<div class="flow"><div><h3>[[1. Öffnen||1. Open]]</h3><p>[[Ein Buch, Partien oder Stellungen.||A book, games or positions.]]</p><pre tabindex="0">bkx book.bin</pre></div><b aria-hidden="true">→</b>
+<div><h3>[[2. Ansehen||2. Look]]</h3><p>[[Brett, Baum, Züge mit Anteilen und der Name der Eröffnung.||Board, tree, moves with their shares and the name of the opening.]]</p></div><b aria-hidden="true">→</b>
+<div><h3>[[3. Nutzen||3. Use]]</h3><p>[[Vergleichen, Lücken finden, üben oder ein neues Buch schreiben.||Compare, find gaps, practise or write a new book.]]</p></div></div></section>
+
+<section class="band dark"><h2>[[Bewusst klein||Deliberately small]]</h2>
+<div class="yn"><div><h3>[[Das tut BookXP||What BookXP does]]</h3><ul class="yes"><li>[[Läuft auf deinem Rechner, ohne Konto||Runs on your computer, with no account]]</li><li>[[Liest Polyglot, PGN und EPD direkt||Reads Polyglot, PGN and EPD directly]]</li><li>[[Schreibt Ergebnisse immer in neue Dateien||Always writes results to new files]]</li><li>[[Spricht Deutsch und Englisch||Speaks English and German]]</li></ul></div>
+<div><h3>[[Das will BookXP nicht sein||What BookXP is not meant to be]]</h3><ul class="no"><li>[[Keine Partiendatenbank||Not a game database]]</li><li>[[Kein Programm zum Spielen||Not a program to play against]]</li><li>[[Kein Onlinedienst||Not an online service]]</li><li>[[Keine eigene Engine: du wählst eine||No engine of its own: you choose one]]</li></ul></div></div></section>
+
+<section class="band soft"><h2>[[Aus derselben Werkstatt||From the same workshop]]</h2>
+<p class="lead">[[BookXP läuft für sich und arbeitet auf Wunsch mit diesen beiden zusammen.||BookXP runs on its own and works with these two if you like.]]</p>
+<div class="family"><div><h3><a href="https://silitho.github.io/SiCE/[[de/index.html||]]">SiCE</a></h3><p>[[Die Schach-Engine. Sie kann in BookXP die Buchzüge bewerten.||The chess engine. It can rate the book moves in BookXP.]]</p></div>
+<div><h3><a href="https://silitho.github.io/BenchLab/[[de/index.html||]]">BenchLab</a></h3><p>[[Das Testwerkzeug. Damit tritt Buch gegen Buch in einem SPRT-Match an.||The testing tool. With it, book plays against book in an SPRT match.]]</p></div></div></section>
+
+<section class="band"><h2>[[Aufgebaut auf||Built on]]</h2><div class="on">
+<div><h3><a href="https://github.com/niklasf/python-chess">python-chess</a></h3><p>[[Brett, Züge und die Buchformate. GPL-3.||Board, moves and the book formats. GPL-3.]]</p></div>
+<div><h3><a href="https://github.com/Textualize/textual">Textual</a></h3><p>[[Die Oberfläche im Terminal. MIT-Lizenz.||The interface in the terminal. MIT licence.]]</p></div>
+<div><h3><a href="https://github.com/lichess-org/chess-openings">chess-openings</a></h3><p>[[Die Eröffnungsnamen, von Lichess. CC0.||The opening names, by Lichess. CC0.]]</p></div></div>
+<p class="licence">[[BookXP selbst ist frei unter der GPL-3. Fehler und Wünsche nehmen die <a href="{{repo}}/issues">Issues auf GitHub</a> entgegen. Diese Webseite setzt keine Cookies und lädt nichts von fremden Servern.||BookXP itself is free under GPL-3. Report bugs and wishes in the <a href="{{repo}}/issues">issues on GitHub</a>. This site sets no cookies and loads nothing from other servers.]]</p>
+<p style="margin-top:28px"><a class="btn" href="{{u:download}}">[[Herunterladen||Download]]</a></p></section>
