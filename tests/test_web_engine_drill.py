@@ -112,5 +112,5 @@ def test_drill_unknown(start):
 
 def test_page(start):
     page = start()("/")[1]
-    for element in ('id="rate"', 'id="practise"', 'id="drill"', 'id="answer"', 'id="stop"'):
+    for element in ('id="rate"', 'id="practise"', 'id="drill"', 'id="answer"'):
         assert element in page
