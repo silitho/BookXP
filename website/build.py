@@ -11,6 +11,7 @@ Python package "markdown-it-py" (in .venv, it comes with Textual).
 import argparse, html, re, shutil
 from pathlib import Path
 from markdown_it import MarkdownIt
+from helpdoc import sections
 
 HERE = Path(__file__).resolve().parent
 SRC, ROOT, OUT = HERE / 'src', HERE.parent, HERE / 'site'
@@ -39,19 +40,13 @@ def slug(text):
 
 
 def docs(lang):
-    """Contents and text of the documentation page. Every paragraph of the help that starts with a
-    bold label becomes a section; the German page uses the anchors of the English one."""
-    read = lambda name: re.split(r'(?m)^\*\*(.+?):\*\* ', (ROOT / name).read_text().split('\n', 1)[1])
-    english, german = read('help.md'), read('help_de.md')
-    if len(english) != len(german):
-        raise SystemExit('help.md and help_de.md have different sections')
-    parts = german if lang == 'de' else english
-    keys = 'Tasten' if lang == 'de' else 'Keys'
-    toc, body = f'<a href="#keys">{keys}</a>', f'<h2 id="keys">{keys}</h2>' + md.render(parts[0])
-    for i in range(1, len(parts), 2):
-        anchor, title = slug(english[i]), md.renderInline(parts[i])
+    """Contents and text of the documentation page; the German page uses the anchors of the English one."""
+    english, german = sections()
+    toc, body = '', ''
+    for (name, _), (title, text) in zip(english, german if lang == 'de' else english):
+        anchor, title = slug(name), md.renderInline(title)
         toc += f'<a href="#{anchor}">{title}</a>'
-        body += f'<h2 id="{anchor}">{title}</h2>' + md.render(parts[i + 1])
+        body += f'<h2 id="{anchor}">{title}</h2>' + md.render(text)
     body = body.replace('<table>', '<div class="scroll"><table>').replace('</table>', '</table></div>').replace('<pre>', '<pre tabindex="0">')
     head = 'Anleitung' if lang == 'de' else 'Documentation'
     return (f'<header class="band dark hero sub page">{{{{nav}}}}<h1>{head}</h1></header>\n'

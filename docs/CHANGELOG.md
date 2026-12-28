@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.8 (28.12.2026)
+
+The help is also in the GitHub wiki, in English and German; `website/wiki.py` builds it from `help.md` and `help_de.md`.
+
 ## 0.10.7 (28.12.2026)
 
 BookXP has a website in English and German, built from `website/` (screenshots, features, download, documentation).

@@ -1,7 +1,7 @@
 # BookXP: Help
 
 `bkx FILE` opens a book (`.bin`), games (`.pgn`) or positions (`.epd`).
-The header shows the version next to the name. Website: <https://silitho.github.io/BookXP/>
+The header shows the version next to the name. Website: <https://silitho.github.io/BookXP/> · Wiki: <https://github.com/silitho/BookXP/wiki>
 
 | Key | Effect |
 |---|---|

@@ -1,7 +1,7 @@
 # BookXP: Hilfe
 
 `bkx DATEI` öffnet ein Buch (`.bin`), Partien (`.pgn`) oder Stellungen (`.epd`).
-Im Kopf steht neben dem Namen die Version. Webseite: <https://silitho.github.io/BookXP/de/>
+Im Kopf steht neben dem Namen die Version. Webseite: <https://silitho.github.io/BookXP/de/> · Wiki: <https://github.com/silitho/BookXP/wiki/Startseite>
 
 | Taste | Wirkung |
 |---|---|
