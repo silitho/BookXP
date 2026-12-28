@@ -4,6 +4,14 @@ A small terminal tool to browse chess opening books: Polyglot `.bin`, PGN and EP
 
 Website: <https://silitho.github.io/BookXP/> · Wiki: <https://github.com/silitho/BookXP/wiki>
 
+## Terminal mode
+
+![BookXP in the terminal: large board with drawn pieces, tree of the book moves and table of the moves](docs/img/terminal-en.png)
+
+## Web mode
+
+![BookXP in the browser: board with arrows, tree, table of the moves and the engine’s rating](docs/img/web-en.png)
+
 ## Install
 
 Python 3.9 or newer.

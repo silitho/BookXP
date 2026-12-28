@@ -4,6 +4,14 @@ Ein kleines Terminal-Werkzeug zum Ansehen von Eröffnungsbüchern: Polyglot `.bi
 
 Webseite: <https://silitho.github.io/BookXP/de/> · Wiki: <https://github.com/silitho/BookXP/wiki/Startseite>
 
+## Terminalmodus
+
+![BookXP im Terminal: großes Brett mit gezeichneten Figuren, Baum der Buchzüge und Zugtabelle](docs/img/terminal-de.png)
+
+## Webmodus
+
+![BookXP im Browser: Brett mit Pfeilen, Baum, Zugtabelle und Bewertung der Engine](docs/img/web-de.png)
+
 ## Installieren
 
 Python 3.9 oder neuer.
