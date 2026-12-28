@@ -64,4 +64,4 @@ Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
 **Ohne Python:** `build/bkx DATEI` ist die eigenständige Datei mit allen Funktionen (gebaut mit `tools/build_app.sh`). Der erste Start dauert einige Sekunden.
 
-**CTG, ABK, OBK:** brauchen jja (`cargo install jja`). Liegt es nicht im Suchpfad, in `~/.config/bkx/config.json` `"jja": "/pfad/zu/jja"` eintragen. Zu `.ctg` gehören die Dateien `.cto` und `.ctb` daneben. Anteile und Gewichte sind die, die jja beim Umwandeln errechnet. Bei CTG entsprechen sie nicht der Partienzahl und enthalten auch Züge, die das Buch mit `?!` bewertet.
+**CTG, ABK, OBK:** brauchen jja ([Builds für macOS](https://github.com/silitho/jja/releases)). Liegt es nicht im Suchpfad, in `~/.config/bkx/config.json` `"jja": "/pfad/zu/jja"` eintragen. Zu `.ctg` gehören die Dateien `.cto` und `.ctb` daneben. Anteile und Gewichte sind die, die jja beim Umwandeln errechnet. Bei CTG entsprechen sie nicht der Partienzahl und enthalten auch Züge, die das Buch mit `?!` bewertet oder mit Gewicht 0 führt (Anteil 0 %). Zum Lesen von CTG braucht es einen Stand von [jja](https://github.com/silitho/jja), der neuer ist als 0.10.0.

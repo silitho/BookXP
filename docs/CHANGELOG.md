@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.27 (28.12.2026)
+
+CTG books: moves the book gives weight 0 are kept and listed with 0 %. Before, they were dropped, and many positions showed no move at all. Use a current build of jja: release 0.10.0 misreads CTG books.
+
 ## 0.10.26 (28.12.2026)
 
 Website only: the started program on the home page stays when you visit the other pages and come back.

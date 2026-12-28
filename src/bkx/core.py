@@ -398,11 +398,13 @@ def _converted(path: Path) -> PolyglotSource:
     """CTG, ABK and OBK books, turned into Polyglot by jja (SPEC 15)."""
     jja = load_setting("jja") or shutil.which("jja")
     if not jja:
-        raise BookError(tr("{suffix} books need jja (cargo install jja).", suffix=path.suffix.lower()))
+        raise BookError(tr("{suffix} books need jja (github.com/silitho/jja/releases).", suffix=path.suffix.lower()))
     folder = tempfile.TemporaryDirectory(prefix="bkx-")
     target = Path(folder.name) / "book.bin"
     try:
-        run = subprocess.run([jja, "edit", str(path.resolve()), "-o", str(target)],
+        # jja drops CTG moves of weight 0 unless told to keep them
+        keep = ["-0"] if path.suffix.lower() == ".ctg" else []
+        run = subprocess.run([jja, "edit", *keep, str(path.resolve()), "-o", str(target)],
                              capture_output=True, text=True, errors="replace", timeout=900)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise BookError(tr("Cannot run jja: {error}", error=error)) from error

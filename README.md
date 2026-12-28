@@ -43,7 +43,7 @@ In the terminal interface the board grows with the window: large windows get dra
 
 ## CTG, ABK, OBK
 
-With [jja](https://crates.io/crates/jja) installed (`cargo install jja`), BookXP opens these books too; `--export new.bin` converts them for good. For CTG, shares and weights are those jja computes, not game counts.
+With [jja](https://github.com/silitho/jja/releases) installed, BookXP opens these books too; `--export new.bin` converts them for good. For CTG, shares and weights are those jja computes, not game counts; moves of weight 0 are listed with 0 %. jja 0.10.0 misreads CTG books, so use the [newer build](https://github.com/silitho/jja/releases).
 
 ## Analyse and write
 

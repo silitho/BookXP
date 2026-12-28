@@ -162,6 +162,7 @@ Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die da
 ## 15. CTG, ABK und OBK über jja
 
 - Dateien mit `.ctg`, `.abk` oder `.obk` werden mit `jja edit EINGABE -o TEMP.bin` in eine temporäre Polyglot-Datei umgewandelt und wie diese angezeigt. Die Originaldatei bleibt unverändert.
+- Bei `.ctg` bekommt jja zusätzlich `-0`: Züge mit Gewicht 0 bleiben erhalten und stehen mit 0 % in der Liste. Ohne `-0` ließe jja sie weg, und manche Stellung wäre leer.
 - jja wird gesucht: Einstellung `jja`, sonst im Suchpfad. Fehlt es, oder scheitert die Umwandlung: Meldung in einem Satz, Rückgabewert 2.
 - `--export NEU.bin` schreibt damit eine dauerhafte Polyglot-Datei.
 

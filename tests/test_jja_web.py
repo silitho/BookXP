@@ -28,6 +28,10 @@ def fake_jja(tmp_path):
     script = tmp_path / "jja"
     script.write_text(f"""#!{sys.executable}
 import shutil, sys
+args = [a for a in sys.argv[1:] if a != "-0"]
+with open({str(tmp_path / "calls")!r}, "a") as log:
+    log.write(" ".join(sys.argv[1:]) + "\\n")
+sys.argv[1:] = args
 if "broken" in sys.argv[2]:
     sys.exit("jja: cannot read")
 assert sys.argv[1] == "edit" and sys.argv[3] == "-o"
@@ -49,6 +53,14 @@ def test_converted_books(tmp_path, fake_jja, suffix):
     out = tmp_path / "out.bin"
     tools.clean(source, out)
     assert out.stat().st_size == 16
+
+
+@pytest.mark.parametrize("suffix, keeps", [("ctg", True), ("CTG", True), ("abk", False), ("obk", False)])
+def test_ctg_keeps_weightless_moves(tmp_path, fake_jja, suffix, keeps):
+    path = tmp_path / f"x.{suffix}"
+    path.write_bytes(b"original")
+    core.open_source(path)
+    assert ("-0" in (tmp_path / "calls").read_text().split()) is keeps
 
 
 def test_conversion_errors(tmp_path, fake_jja, capsys, monkeypatch):

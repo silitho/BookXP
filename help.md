@@ -64,4 +64,4 @@ On a Mac without a `Home` key: `Fn` + `←`.
 
 **Without Python:** `build/bkx FILE` is the single file with all functions (built with `tools/build_app.sh`). The first start takes a few seconds.
 
-**CTG, ABK, OBK:** need jja (`cargo install jja`). If it is not on the search path, put `"jja": "/path/to/jja"` into `~/.config/bkx/config.json`. A `.ctg` comes with the files `.cto` and `.ctb` next to it. Shares and weights are those jja computes. For CTG they do not match the number of games and include moves the book marks with `?!`.
+**CTG, ABK, OBK:** need jja ([builds for macOS](https://github.com/silitho/jja/releases)). If it is not on the search path, put `"jja": "/path/to/jja"` into `~/.config/bkx/config.json`. A `.ctg` comes with the files `.cto` and `.ctb` next to it. Shares and weights are those jja computes. For CTG they do not match the number of games and include moves the book marks with `?!` or gives weight 0 (share 0 %). Reading CTG needs a [jja](https://github.com/silitho/jja) newer than 0.10.0.

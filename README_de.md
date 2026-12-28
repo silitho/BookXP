@@ -43,7 +43,7 @@ In der Terminal-Oberfläche wächst das Brett mit dem Fenster: Große Fenster be
 
 ## CTG, ABK, OBK
 
-Mit installiertem [jja](https://crates.io/crates/jja) (`cargo install jja`) öffnet BookXP auch diese Bücher; `--export neu.bin` wandelt sie dauerhaft um. Bei CTG sind Anteile und Gewichte die von jja errechneten, nicht Partienzahlen.
+Mit installiertem [jja](https://github.com/silitho/jja/releases) öffnet BookXP auch diese Bücher; `--export neu.bin` wandelt sie dauerhaft um. Bei CTG sind Anteile und Gewichte die von jja errechneten, nicht Partienzahlen; Züge mit Gewicht 0 stehen mit 0 % in der Liste. jja 0.10.0 liest CTG-Bücher falsch, nimm dafür den [neueren Build](https://github.com/silitho/jja/releases).
 
 ## Auswerten und schreiben
 

@@ -38,8 +38,8 @@ GERMAN = {
         'Keine gültige Zugfolge: {text}',
     '{name} is not a Polyglot file (size is not a multiple of 16).':
         '{name} ist keine Polyglot-Datei (Größe kein Vielfaches von 16).',
-    '{suffix} books need jja (cargo install jja).':
-        'Für {suffix}-Bücher braucht es jja (cargo install jja).',
+    '{suffix} books need jja (github.com/silitho/jja/releases).':
+        'Für {suffix}-Bücher braucht es jja (github.com/silitho/jja/releases).',
     'Cannot run jja: {error}':
         'jja lässt sich nicht ausführen: {error}',
     'jja cannot read {name}.':
