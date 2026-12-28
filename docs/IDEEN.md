@@ -1,6 +1,6 @@
 # BookXP (Book Explorer): Ideen, Vorgehen und Technik
 
-Stand: 28.12.2026. Gebaut bis Version 0.8.4. Die Ideen unten sind der Stand vor dem Bauen.
+Stand: 28.12.2026. Gebaut bis Version 0.8.6. Die Ideen unten sind der Stand vor dem Bauen.
 
 Hinter jedem Punkt steht das Linear-Issue im Projekt „BookXP“. Ohne Link sind der Überblick über vorhandene Werkzeuge, verworfene Alternativen und reine Hinweise.
 
@@ -49,9 +49,9 @@ Stöbern und Bearbeiten passt aber nicht zum Testen. Entscheidung: separat.
 **Weitere Ideen**
 - Prüfen und säubern: doppelte, illegale, gespiegelte, beendete und stark einseitige Stellungen, Zugumstellungen ([ME-610](https://linear.app/merdmann/issue/ME-610/prufen-saubern-export-zusammenfuhren-und-schnelleres-pgn-lesen), [ME-616](https://linear.app/merdmann/issue/ME-616/prufen-zugumstellungen-anzeigen))
 - Statistik: Tiefe, Breite, Verteilung je Eröffnung ([ME-609](https://linear.app/merdmann/issue/ME-609/zwei-bucher-vergleichen-lucken-gegenuber-pgn-statistik), [ME-636](https://linear.app/merdmann/issue/ME-636/statistik-und-lucken-auch-ab-eigener-startstellung-auswerten))
-- Stellung mit einer Engine (SiCE) bewerten, schlechte Buchzüge markieren ([ME-611](https://linear.app/merdmann/issue/ME-611/engine-bewertung-der-buchzuge-linien-uben-gewichte-aus-partien))
+- Stellung mit einer Engine (SiCE) bewerten, schlechte Buchzüge markieren ([ME-611](https://linear.app/merdmann/issue/ME-611/engine-bewertung-der-buchzuge-linien-uben-gewichte-aus-partien), [ME-652](https://linear.app/merdmann/issue/ME-652))
 - Export: Teilbaum als PGN, EPD oder `.bin`, Filtern nach Tiefe und Gewicht ([ME-610](https://linear.app/merdmann/issue/ME-610/prufen-saubern-export-zusammenfuhren-und-schnelleres-pgn-lesen))
-- Lernen: eine Linie als Übung abfragen ([ME-611](https://linear.app/merdmann/issue/ME-611/engine-bewertung-der-buchzuge-linien-uben-gewichte-aus-partien))
+- Lernen: eine Linie als Übung abfragen ([ME-611](https://linear.app/merdmann/issue/ME-611/engine-bewertung-der-buchzuge-linien-uben-gewichte-aus-partien), [ME-652](https://linear.app/merdmann/issue/ME-652))
 
 Eher lesen und prüfen als bearbeiten (Vorschlag aus der BenchLab-Überlegung). ([ME-610](https://linear.app/merdmann/issue/ME-610/prufen-saubern-export-zusammenfuhren-und-schnelleres-pgn-lesen))
 
@@ -224,9 +224,9 @@ Früher unter „Offen“, inzwischen entschieden oder erledigt:
 - Name des Befehls (`bookx` oder `bkx`): erledigt, `bkx` ([ME-649](https://linear.app/merdmann/issue/ME-649))
 - Lizenz: erledigt, GPL-3.0-or-later ([ME-650](https://linear.app/merdmann/issue/ME-650))
 - Spezifikation: erledigt, [SPEC.md](SPEC.md) ([ME-651](https://linear.app/merdmann/issue/ME-651))
+- Engine-Bewertung und Linien üben in der grafischen Ansicht: erledigt in 0.8.6 ([ME-652](https://linear.app/merdmann/issue/ME-652))
 - cbookview vorab ansehen: nicht geschehen und durch den Bau überholt, kein Issue
 
 ## 9. Offen
 
 - Ein echtes SPRT-Match mit zwei Büchern ([ME-615](https://linear.app/merdmann/issue/ME-615/buch-tuning-mit-benchlab-prufen-gewichte-anpassen-alt-gegen-neu-per))
-- Engine-Bewertung und Linien üben in der grafischen Ansicht ([ME-652](https://linear.app/merdmann/issue/ME-652))

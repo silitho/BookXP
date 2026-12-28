@@ -27,7 +27,7 @@ Die Versionsnummer steht im Kopf neben dem Namen und wird mit `bkx --version` au
 
 ## Grafische Ansicht
 
-`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren und Feldkoordinaten. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`).
+`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren und Feldkoordinaten. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`). Auch dort bewertet eine Engine die Züge („Engine“, mit `--engine pfad/zu/sice`) und lassen sich Linien üben („Üben“).
 
 ## CTG, ABK, OBK
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.6 (28.12.2026)
+
+The graphical view (`--gui`, `--window`) can rate the book moves with an engine (button “Engine”) and practise lines (button “Practise”). It takes `--engine` and `--movetime`. Requests coming from other web pages are refused.
+
 ## 0.8.5 (28.12.2026)
 
 In `docs/IDEEN.md` the section of open points lists only what is still open; the settled points moved to a new section. No change to the program.

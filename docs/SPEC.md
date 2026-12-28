@@ -168,7 +168,9 @@ Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die da
 - Mit `--compare B`: Tabelle mit „A %“ und „B %“, Pfeile beider Bücher nebeneinander in zwei Farben, und die Schaltfläche „Unterschiede“ mit der Liste aus Abschnitt 8 (höchstens 2000 Zeilen, Klick springt zur Stellung). Ein zweites Buch lässt sich nur beim Start angeben, nicht im Browser.
 - `--window` zeigt dieselbe Seite in einem eigenen Fenster (braucht pywebview).
 - Antwortet auf dem Port schon ein anderes Programm, starten `--gui`, `--window` und `--web` nicht: Meldung in einem Satz, Rückgabewert 2. Das gilt auch, wenn es auf allen Adressen lauscht.
-- Die Seite liest nur. Anfragen mit fremdem `Host`-Kopf werden abgewiesen.
+- **Engine** (Abschnitt 11): Die Schaltfläche „Engine“ bewertet die angezeigte Stellung; die Tabelle bekommt die Spalte „Engine“, schwache Züge sind mit `?` markiert. Während die Engine rechnet, steht das auf der Seite. Die Bewertung gilt nur für diese Stellung. Engine und Bedenkzeit wie beim Start angegeben (`--engine`, `--movetime`). Ohne Engine: Meldung auf der Seite.
+- **Üben** (Abschnitt 12): Die Schaltfläche „Üben“ beginnt an der angezeigten Stellung. Zugtabelle, Pfeile, Suche und Vergleich sind solange ausgeblendet; es bleiben Brett, Name, Zugfolge, ein Eingabefeld und die Rückmeldung. „Üben beenden“ führt zur Ausgangsstellung zurück. Hat das Buch dort keinen Zug, gibt es eine Meldung.
+- Die Seite ändert keine Datei. Anfragen mit fremdem `Host`-Kopf oder von einer fremden Seite (`Sec-Fetch-Site`) werden abgewiesen.
 
 ## 17. SPRT: neues gegen altes Buch in BenchLab
 

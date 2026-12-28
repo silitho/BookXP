@@ -388,6 +388,8 @@ GERMAN = {
         'Engine',
     'Practise':
         'Üben',
+    'End practice':
+        'Üben beenden',
     'All keys':
         'Alle Tasten',
     'Quit':

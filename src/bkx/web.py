@@ -1,15 +1,17 @@
-"""The graphical view: a read-only web page on this computer (SPEC 16)."""
+"""The graphical view: a web page on this computer that changes no file (SPEC 16)."""
 from __future__ import annotations
 
 import json
+import secrets
 import socket
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import chess
 
-from . import __version__, analysis, core, i18n
+from . import __version__, analysis, core, engine, i18n
 from .i18n import tr
 
 PAGE = Path(__file__).parent / "data" / "web.html"
@@ -18,16 +20,34 @@ PAGE_TEXT = ("Differences", "Arrows", "Start position", "Back", "Board colour", 
              "Search: FEN, ECO, moves or name, then Enter", "Search", "missing", "Move", "Games", "Weight",
              "No moves.", "Comparing …", "After", "{n} differences; positions only in A: {a}, only in B: {b}",
              " (stopped at the position limit)", "Name", "Moves", "in file", "yes", "no", "No hits.",
-             "W / D / B")
+             "W / D / B", "Engine", "Practise", "End practice", "The engine is thinking …",
+             "Your move, then Enter (empty: show the book moves)")
+DRILLS = 20  # practice runs kept at once, one per open page
 THEME_NAMES = {"blau": "Blue", "holz": "Wood", "gruen": "Green", "grau": "Gray"}
+
+
+def board_at(moves: str = "", fen: str = "") -> chess.Board:
+    board = core.parse_position(fen) if fen else chess.Board()
+    for uci in filter(None, moves.split(",")):
+        board.push_uci(uci)
+    return board
+
+
+def view(board: chess.Board, openings: core.Openings) -> dict:
+    found = openings.name(board)
+    last = board.peek() if board.move_stack else None
+    return {
+        "fen": board.fen(),
+        "turn": tr("White to move") if board.turn else tr("Black to move"),
+        "name": f"{found[1]} ({found[0]})" if found else "",
+        "line": core.line_text(board.move_stack, board.root()) if last else "",
+        "last": [chess.square_name(last.from_square), chess.square_name(last.to_square)] if last else [],
+    }
 
 
 def position(source: core.Source, openings: core.Openings, moves: str = "", fen: str = "",
              other: core.Source | None = None) -> dict:
-    board = core.parse_position(fen) if fen else chess.Board()
-    for uci in filter(None, moves.split(",")):
-        board.push_uci(uci)
-    found = openings.name(board)
+    board = board_at(moves, fen)
     rows = [{"uci": m.move.uci(), "san": core.san(board, m.move), "percent": round(m.percent),
              "weight": m.weight, "games": m.games, "white": m.white, "draws": m.draws, "black": m.black}
             for m in source.moves(board)]
@@ -39,15 +59,39 @@ def position(source: core.Source, openings: core.Openings, moves: str = "", fen:
         rows += [{"uci": uci, "san": core.san(board, m.move), "percent": None, "b": round(m.percent),
                   "weight": 0, "games": 0, "white": 0, "draws": 0, "black": 0}
                  for uci, m in second.items() if uci not in own]
-    last = board.peek() if board.move_stack else None
-    return {
-        "fen": board.fen(),
-        "turn": tr("White to move") if board.turn else tr("Black to move"),
-        "name": f"{found[1]} ({found[0]})" if found else "",
-        "line": core.line_text(board.move_stack, board.root()) if last else "",
-        "last": [chess.square_name(last.from_square), chess.square_name(last.to_square)] if last else [],
-        "moves": rows,
-    }
+    return view(board, openings) | {"moves": rows}
+
+
+def book_moves(source: core.Source, board: chess.Board) -> list[chess.Move]:
+    moves = [m.move for m in source.moves(board)]
+    if not moves:
+        raise core.BookError(tr("The book has no move here."))
+    return moves
+
+
+def rate(source: core.Source, board: chess.Board, command: list[str] | None, movetime: float) -> dict:
+    moves = book_moves(source, board)
+    with engine.Engine(command or engine.command(None), movetime) as running:
+        ratings = running.evaluate(board, moves)
+    return {"ratings": {m.uci(): {"text": r.text, "weak": r.weak} for m, r in ratings.items()}}
+
+
+def answer(drill: engine.Drill, text: str) -> str:
+    """One input while practising, and what to say about it."""
+    if not text:
+        return tr("In the book: {moves}", moves=", ".join(drill.expected()))
+    result = drill.try_move(text)
+    if result == engine.NOT_IN_BOOK:
+        return tr("Not in the book, try again.")
+    if result != engine.RIGHT:
+        return tr("There is no such move here.")
+    message = tr("Right.")
+    if drill.reply:
+        message += " " + tr("Reply: {move}.", move=drill.reply)
+    if drill.done:
+        message += "  " + tr("End of the book: {right} of {asked} at the first try.",
+                             right=drill.first_try, asked=drill.asked)
+    return message
 
 
 def differences(a: core.Source, b: core.Source, depth: int = analysis.DEPTH) -> dict:
@@ -63,7 +107,10 @@ def differences(a: core.Source, b: core.Source, depth: int = analysis.DEPTH) -> 
 
 
 def make_server(source: core.Source, port: int, theme: str | None = None,
-                other: core.Source | None = None, depth: int = analysis.DEPTH) -> ThreadingHTTPServer:
+                other: core.Source | None = None, depth: int = analysis.DEPTH,
+                engine_command: list[str] | None = None, movetime: float = 0.5) -> ThreadingHTTPServer:
+    drills: dict[str, engine.Drill] = {}
+    drilling, rating = threading.Lock(), threading.Lock()  # one engine at a time
     openings = core.Openings.load()
     info = {"version": __version__, "file": source.path.name, "kind": source.kind, "summary": source.summary(), "kindName": tr(source.kind),
             "theme": theme or core.load_theme(), "themes": core.THEMES,
@@ -89,6 +136,9 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
             # a foreign page could point its own name at 127.0.0.1
             if self.headers.get("Host") not in (f"127.0.0.1:{port_number}", f"localhost:{port_number}"):
                 return self.send(403, {"error": "host"})
+            # nor may it load this address and keep the engine busy
+            if self.headers.get("Sec-Fetch-Site") not in (None, "same-origin", "none"):
+                return self.send(403, {"error": "site"})
             url = urlsplit(self.path)
             query = {k: v[0] for k, v in parse_qs(url.query).items()}
             try:
@@ -99,6 +149,28 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
                 if url.path == "/api/position":
                     return self.send(200, position(source, openings, query.get("moves", ""),
                                                    query.get("fen", ""), other))
+                if url.path == "/api/rate":
+                    board = board_at(query.get("moves", ""), query.get("fen", ""))
+                    with rating:
+                        return self.send(200, rate(source, board, engine_command, movetime))
+                if url.path == "/api/drill/start":
+                    board = board_at(query.get("moves", ""), query.get("fen", ""))
+                    book_moves(source, board)
+                    with drilling:
+                        while len(drills) >= DRILLS:
+                            del drills[next(iter(drills))]
+                        key = secrets.token_hex(8)
+                        drills[key] = engine.Drill(source, board)
+                    return self.send(200, view(board, openings)
+                                     | {"id": key, "message": tr("Your move."), "done": False})
+                if url.path == "/api/drill":
+                    with drilling:
+                        drill = drills.get(query.get("id", ""))
+                        if not drill:
+                            return self.send(400, {"error": "drill"})
+                        message = answer(drill, query.get("q", "").strip())
+                        return self.send(200, view(drill.board, openings)
+                                         | {"id": query["id"], "message": message, "done": drill.done})
                 if url.path == "/api/compare" and other:
                     return self.send(200, differences(source, other, depth))
                 if url.path == "/api/search":
@@ -106,7 +178,7 @@ def make_server(source: core.Source, port: int, theme: str | None = None,
                     return self.send(200, [
                         {"eco": h.eco, "name": h.name, "line": core.line_text(h.moves), "inBook": h.in_book,
                          "moves": [m.uci() for m in h.moves], "fen": h.board.fen()} for h in hits])
-            except ValueError as error:
+            except (ValueError, core.BookError) as error:
                 return self.send(400, {"error": str(error)})
             return self.send(404, {"error": "not found"})
 
@@ -125,7 +197,8 @@ def check_port(port: int) -> None:
 
 
 def serve(source: core.Source, port: int, theme: str | None = None, window: bool = False,
-          other: core.Source | None = None, depth: int = analysis.DEPTH) -> None:
+          other: core.Source | None = None, depth: int = analysis.DEPTH,
+          engine_command: list[str] | None = None, movetime: float = 0.5) -> None:
     check_port(port)
     webview = None
     if window:
@@ -134,14 +207,12 @@ def serve(source: core.Source, port: int, theme: str | None = None, window: bool
         except ImportError as error:
             raise core.BookError(tr('--window needs pywebview: pip install "bkx[window]"')) from error
     try:
-        httpd = make_server(source, port, theme, other, depth)
+        httpd = make_server(source, port, theme, other, depth, engine_command, movetime)
     except OSError as error:
         raise core.BookError(tr("Port {port} is not free: {error}", port=port, error=error)) from error
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"
     with httpd:
         if webview:
-            import threading
-
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
             webview.create_window(f"BookXP {__version__}", url, width=1000, height=760)
             webview.start()

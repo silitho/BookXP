@@ -25,12 +25,15 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;
 tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 .bar{height:8px;background:#ffa62b}td:has(.bar){width:35%}
 #wrap{position:relative}#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+[hidden]{display:none!important}#message:empty{display:none}.weak{color:#ff7b72}
+#drill input{margin-bottom:8px}
 .a{color:#ffa62b}.o{color:#3ddc84}label{display:flex;gap:6px;align-items:center}label input{width:auto}
 </style>
 </head>
 <body>
 <header><b>BookXP <small id="version"></small></b><span id="info"></span>
 <button id="diff" hidden>Differences</button><label><input type="checkbox" id="showarrows" checked><span id="arrowlabel">Arrows</span></label>
+<button id="rate">Engine</button><button id="practise">Practise</button>
 <button id="start">Start position</button><button id="back">Back</button><select id="theme" aria-label="Board colour"></select></header>
 <main>
 <section id="left"><div id="frame"><div id="ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
@@ -39,16 +42,21 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 <div id="files" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div>
 <p><b id="name"></b><br><span id="line"></span><br><span id="turn"></span></p></section>
 <section id="right">
+<p id="message" role="status"></p>
+<div id="drill" hidden><form id="try"><input id="answer" autocomplete="off"></form>
+<p id="feedback" role="status"></p><button id="stop">End practice</button></div>
+<div id="book">
 <form id="search"><input id="q" placeholder="Search: FEN, ECO, moves or name, then Enter" aria-label="Search"></form>
 <table><thead id="head"></thead><tbody id="rows"></tbody></table>
 <p id="empty"></p>
+</div>
 </section>
 </main>
 <script>
 "use strict";
 const PIECES = {"p": "<path d=\"M31 79c2-12 11-16 12-28h14c1 12 10 16 12 28z\"/><circle cx=\"50\" cy=\"38\" r=\"14\"/><path d=\"M24 88h52v-9H24z\"/>", "r": "<path d=\"M32 79l4-39h28l4 39zM28 18h11v8h6v-8h10v8h6v-8h11v22H28z\"/><path d=\"M24 88h52v-9H24z\"/>", "n": "<path d=\"M30 79c0-20 17-25 17-38-8 6-15 13-22 11-6-2-5-9-1-14l15-19 3-9 8 8c20 3 27 24 25 61z\"/><circle class=\"e\" cx=\"42\" cy=\"31\" r=\"3\"/><path d=\"M24 88h52v-9H24z\"/>", "b": "<path d=\"M31 79c1-9 9-12 10-19-9-9-9-24 9-40 18 16 18 31 9 40 1 7 9 10 10 19z\"/><circle cx=\"50\" cy=\"15\" r=\"6\"/><path class=\"l\" d=\"M50 34v16M42 42h16\"/><path d=\"M24 88h52v-9H24z\"/>", "q": "<path d=\"M30 79l-10-46 15 17 2-27 13 23 13-23 2 27 15-17-10 46z\"/><circle cx=\"19\" cy=\"29\" r=\"5\"/><circle cx=\"37\" cy=\"18\" r=\"5\"/><circle cx=\"63\" cy=\"18\" r=\"5\"/><circle cx=\"81\" cy=\"29\" r=\"5\"/><path d=\"M24 88h52v-9H24z\"/>", "k": "<path d=\"M31 79C12 58 22 38 42 44l8 8 8-8c20-6 30 14 11 35z\"/><path d=\"M46 10h8v8h8v8h-8v18h-8V26h-8v-8h8z\"/><path d=\"M24 88h52v-9H24z\"/>"};
 const $ = id => document.getElementById(id);
-let info, last, fen = "", moves = [];
+let info, last, fen = "", moves = [], ratings = null, drill = null, shown = 0;
 const tr = text => info.text[text] || text;
 
 function el(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
@@ -105,21 +113,36 @@ function row(cells, click) {
   return tr;
 }
 function head(names) { const tr = el("tr"); names.forEach(n => tr.append(el("th", n))); $("head").replaceChildren(tr); }
-async function show() {
-  const p = await api("/api/position", {fen: fen, moves: moves.join(",")});
+function drawPosition(p) {
   drawBoard(p);
   $("name").textContent = p.name; $("line").textContent = p.line; $("turn").textContent = p.turn;
-  const pgn = info.kind === "PGN", epd = info.kind === "EPD";
+}
+async function show() {
+  ratings = null; shown++;
+  $("message").textContent = "";
+  const p = await api("/api/position", {fen: fen, moves: moves.join(",")});
+  drawPosition(p);
   drawArrows(p);
   last = p;
+  table(p);
+}
+function table(p) {
+  const pgn = info.kind === "PGN", epd = info.kind === "EPD";
   const names = epd ? [tr("Move")] : pgn ? [tr("Move"), "%", tr("Games"), tr("W / D / B"), ""] : [tr("Move"), "%", tr("Weight"), ""];
   if (info.other) names.splice(1, epd ? 0 : 1, "A %", "B %");
+  // the engine column follows the move
+  if (ratings) names.splice(1, 0, tr("Engine"));
   head(names);
   $("rows").replaceChildren(...p.moves.map(m => {
     const bar = el("div"); bar.className = "bar"; bar.style.width = (m.percent || 0) + "%";
     const cells = epd ? [m.san] : pgn ? [m.san, m.percent + "", m.games + "", m.white + " / " + m.draws + " / " + m.black, bar]
                                       : [m.san, m.percent + "", m.weight + "", bar];
     if (info.other) cells.splice(1, epd ? 0 : 1, share(m.percent), share(m.b));
+    if (ratings) {
+      const rating = ratings[m.uci], text = el("span", rating ? rating.text + (rating.weak ? " ?" : "") : "");
+      if (rating && rating.weak) text.className = "weak";
+      cells.splice(1, 0, text);
+    }
     return row(cells, () => { moves.push(m.uci); show(); });
   }));
   $("empty").textContent = p.moves.length ? "" : tr("No moves.");
@@ -127,7 +150,57 @@ async function show() {
 $("start").addEventListener("click", () => { fen = ""; moves = []; show(); });
 $("back").addEventListener("click", () => { moves.pop(); show(); });
 $("showarrows").addEventListener("change", () => drawArrows(last));
+$("rate").addEventListener("click", async () => {
+  const at = ++shown;
+  $("rate").disabled = true;
+  $("message").textContent = tr("The engine is thinking …");
+  try {
+    const reply = await api("/api/rate", {fen: fen, moves: moves.join(",")});
+    // not if the board has moved on meanwhile
+    if (at === shown) { ratings = reply.ratings; $("message").textContent = ""; table(last); }
+  } catch (error) {
+    if (at === shown) $("message").textContent = error.message;
+  }
+  $("rate").disabled = false;
+});
+function practising(on) {
+  for (const id of ["book", "diff", "rate", "practise", "start", "back", "showarrows"]) {
+    const e = id === "showarrows" ? $(id).parentNode : $(id);
+    e.hidden = on || (id === "diff" && !info.other);
+  }
+  $("drill").hidden = !on;
+}
+function drillStep(p) {
+  drill = p;
+  drawPosition(p);
+  $("feedback").textContent = p.message;
+  $("answer").disabled = p.done;
+  if (!p.done) $("answer").focus();
+}
+$("practise").addEventListener("click", async () => {
+  try {
+    const p = await api("/api/drill/start", {fen: fen, moves: moves.join(",")});
+    shown++;
+    $("message").textContent = "";
+    $("arrows").replaceChildren();
+    $("answer").value = "";
+    practising(true);
+    drillStep(p);
+  } catch (error) { $("message").textContent = error.message; }
+});
+$("try").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("answer").value.trim(), id = drill.id;
+  $("answer").value = "";
+  try {
+    const p = await api("/api/drill", {id: id, q: q});
+    if (drill && drill.id === id) drillStep(p);
+  } catch (error) { $("feedback").textContent = error.message; }
+});
+$("stop").addEventListener("click", () => { drill = null; practising(false); show(); });
 $("diff").addEventListener("click", async () => {
+  ratings = null; shown++;
+  $("message").textContent = "";
   $("empty").textContent = tr("Comparing …");
   const d = await api("/api/compare");
   head([tr("After"), tr("Move"), "A %", "B %"]);
@@ -142,6 +215,8 @@ $("search").addEventListener("submit", async e => {
   e.preventDefault();
   const q = $("q").value.trim();
   if (!q) return show();
+  ratings = null; shown++;
+  $("message").textContent = "";
   const hits = await api("/api/search", {q: q});
   head(["ECO", tr("Name"), tr("Moves"), tr("in file")]);
   $("rows").replaceChildren(...hits.map(h => row([h.eco, h.name, h.line, h.inBook ? tr("yes") : tr("no")], () => {
@@ -166,6 +241,9 @@ function theme(name) {
   document.documentElement.lang = info.lang;
   $("diff").textContent = tr("Differences"); $("arrowlabel").textContent = tr("Arrows");
   $("start").textContent = tr("Start position"); $("back").textContent = tr("Back");
+  $("rate").textContent = tr("Engine"); $("practise").textContent = tr("Practise"); $("stop").textContent = tr("End practice");
+  $("answer").placeholder = tr("Your move, then Enter (empty: show the book moves)");
+  $("answer").setAttribute("aria-label", $("answer").placeholder);
   $("theme").setAttribute("aria-label", tr("Board colour"));
   $("board").setAttribute("aria-label", tr("Board with the shown position"));
   $("q").placeholder = tr("Search: FEN, ECO, moves or name, then Enter");
