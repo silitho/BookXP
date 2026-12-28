@@ -217,9 +217,16 @@ Bei PyInstaller die Stildateien von Textual als Zusatzdaten einpacken.
 
 Zusammen etwa 4 bis 6 Stunden, plus Zeit zum Ausprobieren und Entscheiden. Unsicher ist vor allem das Verhalten bei sehr großen PGN-Dateien.
 
-## 8. Offen
+## 8. Sonstiges
+
+Früher unter „Offen“, inzwischen entschieden oder erledigt:
 
 - Name des Befehls (`bookx` oder `bkx`): erledigt, `bkx` ([ME-649](https://linear.app/merdmann/issue/ME-649))
 - Lizenz: erledigt, GPL-3.0-or-later ([ME-650](https://linear.app/merdmann/issue/ME-650))
 - Spezifikation: erledigt, [SPEC.md](SPEC.md) ([ME-651](https://linear.app/merdmann/issue/ME-651))
 - cbookview vorab ansehen: nicht geschehen und durch den Bau überholt, kein Issue
+
+## 9. Offen
+
+- Ein echtes SPRT-Match mit zwei Büchern ([ME-615](https://linear.app/merdmann/issue/ME-615/buch-tuning-mit-benchlab-prufen-gewichte-anpassen-alt-gegen-neu-per))
+- Engine-Bewertung und Linien üben in der grafischen Ansicht ([ME-652](https://linear.app/merdmann/issue/ME-652))

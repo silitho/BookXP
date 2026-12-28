@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.5 (28.12.2026)
+
+In `docs/IDEEN.md` the section of open points lists only what is still open; the settled points moved to a new section. No change to the program.
+
 ## 0.8.4 (28.12.2026)
 
 `docs/IDEEN.md` links every point to its Linear issue. No change to the program.
