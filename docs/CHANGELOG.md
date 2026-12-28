@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.5 (28.12.2026)
+
+In the graphical view “End practice” is now in the top bar, in place of “Practise”.
+
 ## 0.10.4 (28.12.2026)
 
 The graphical view says in plain words when it cannot reach BookXP or a request fails, instead of the browser's “Load failed”.

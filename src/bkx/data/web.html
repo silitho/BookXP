@@ -53,7 +53,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#0a5a9c}
 <section id="right">
 <p id="message" role="status"></p>
 <div id="drill" hidden><form id="try"><input id="answer" autocomplete="off"></form>
-<p id="feedback" role="status"></p><button id="stop">End practice</button></div>
+<p id="feedback" role="status"></p></div>
 <div id="book">
 <form id="search"><input id="q" placeholder="Search: FEN, ECO, moves or name, then Enter" aria-label="Search"></form>
 <table><thead id="head"></thead><tbody id="rows"></tbody></table>
@@ -190,10 +190,11 @@ $("rate").addEventListener("click", async () => {
   $("rate").disabled = false;
 });
 function practising(on) {
-  for (const id of ["languagebox", "book", "diff", "rate", "practise", "start", "back", "showarrows"]) {
-    const e = id === "showarrows" ? $(id).parentNode : $(id);
-    e.hidden = on || (id === "diff" && !info.other);
-  }
+  // the bar keeps its places, so the button that ends practising does not move
+  for (const id of ["languagebox", "diff", "rate", "start", "back", "showarrows"])
+    (id === "showarrows" ? $(id).parentNode : $(id)).style.visibility = on ? "hidden" : "";
+  $("practise").textContent = on ? tr("End practice") : tr("Practise");
+  $("book").hidden = on;
   $("drill").hidden = !on;
 }
 function drillStep(p) {
@@ -204,6 +205,7 @@ function drillStep(p) {
   if (!p.done) $("answer").focus();
 }
 $("practise").addEventListener("click", async () => {
+  if (drill) { drill = null; practising(false); return show(); }
   try {
     const p = await api("/api/drill/start", {fen: fen, moves: moves.join(",")});
     shown++;
@@ -223,7 +225,6 @@ $("try").addEventListener("submit", async e => {
     if (drill && drill.id === id) drillStep(p);
   } catch (error) { $("feedback").textContent = error.message; }
 });
-$("stop").addEventListener("click", () => { drill = null; practising(false); show(); });
 $("diff").addEventListener("click", async () => {
   ratings = null; shown++;
   $("message").textContent = "";
@@ -306,7 +307,7 @@ function words() {
   $("helplist").replaceChildren(...info.help.map(text => el("li", tr(text))));
   $("diff").textContent = tr("Differences"); $("arrowlabel").textContent = tr("Arrows");
   $("flip").textContent = tr("Flip board"); $("start").textContent = tr("Start position"); $("back").textContent = tr("Back");
-  $("rate").textContent = tr("Engine"); $("practise").textContent = tr("Practise"); $("stop").textContent = tr("End practice");
+  $("rate").textContent = tr("Engine"); $("practise").textContent = tr("Practise");
   $("answer").placeholder = tr("Your move, then Enter (empty: show the book moves)");
   $("answer").setAttribute("aria-label", $("answer").placeholder);
   $("themes").setAttribute("aria-label", tr("Board colour"));

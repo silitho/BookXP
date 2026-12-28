@@ -222,3 +222,11 @@ def test_web_failures_are_answered(book, monkeypatch):
         httpd.server_close()
     words = "No connection to BookXP. Is it still running? Then reload the page."
     assert words in web.PAGE_TEXT and words in i18n.GERMAN
+
+
+def test_web_practice_is_toggled_in_the_header():
+    """SPEC 16: one button in the bar starts and ends practising."""
+    page = web.PAGE.read_text(encoding="utf-8")
+    header, rest = page.split("</header>")
+    assert 'id="practise"' in header and 'id="stop"' not in page
+    assert rest.split("<script>")[0].count("<button") == 1  # Close in the help
