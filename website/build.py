@@ -8,7 +8,7 @@ documentation page comes from help.md and help_de.md. --release and --date name 
 the download buttons point to; .github/workflows/pages.yml passes the latest one. Needs the
 Python package "markdown-it-py" (in .venv, it comes with Textual).
 """
-import argparse, html, json, re, shutil, zipfile
+import argparse, hashlib, html, json, re, shutil, zipfile
 from pathlib import Path
 from markdown_it import MarkdownIt
 from helpdoc import sections
@@ -105,6 +105,10 @@ def build():
     (OUT / 'demo' / 'demo.py').unlink()
     (OUT / '.nojekyll').touch()
     fname = lambda p: 'index.html' if p == 'home' else p + '.html'
+    # a changed file gets a new address, so that no browser pairs a new page with an old stylesheet
+    stamp = lambda *names: hashlib.sha256(b''.join((OUT / n).read_bytes() for n in names)).hexdigest()[:8]
+    stamps = {name: stamp(name) for name in ('style.css', 'demo/demo.js', 'vendor/xterm.css')}
+    program = stamp('demo/bkx.zip', 'demo/demo.js', 'demo/sample.bin', 'vendor/pyodide/wheels.json')
     for i, lang in enumerate(('de', 'en')):
         up, frag = '../' if lang == 'de' else '', fragments(lang)
         for page, titles in PAGES.items():
@@ -115,10 +119,13 @@ def build():
             text = re.sub(r'\{\{(\w+)\}\}', lambda m: frag.get(m[1], m[0]), text)
             text = re.sub(r'\{\{u:(\w+)\}\}', lambda m: fname(m[1]), text)
             alt = f'<link rel="alternate" hreflang="{"en" if lang == "de" else "de"}" href="{"../" if lang == "de" else "de/"}{fname(page)}">'
+            text = text.replace('data-base=', f'data-v="{program}" data-base=')
+            for name in ('demo/demo.js', 'vendor/xterm.css'):
+                text = text.replace(f'{up}{name}"', f'{up}{name}?v={stamps[name]}"')
             (OUT / ('de' if lang == 'de' else '') / fname(page)).write_text(
                 f'<!DOCTYPE html>\n<html lang="{lang}"><head><meta charset="utf-8"><title>{titles[i]}</title>\n'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{html.escape(DESC[i])}">{alt}\n'
-                f'<link rel="icon" type="image/svg+xml" href="{up}favicon.svg"><link rel="stylesheet" href="{up}style.css"></head><body>\n{text}</body></html>\n')
+                f'<link rel="icon" type="image/svg+xml" href="{up}favicon.svg"><link rel="stylesheet" href="{up}style.css?v={stamps['style.css']}"></head><body>\n{text}</body></html>\n')
 
 
 build()

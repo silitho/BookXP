@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.25 (28.12.2026)
+
+Website only: changed files get a new address, so that browsers do not show a new page with an old stylesheet after an update.
+
 ## 0.10.23 (28.12.2026)
 
 Website only: the home page can start BookXP itself in the browser (Pyodide and xterm.js), with a small sample book from lichess.org games. The features page shows that BookXP runs in the terminal and in the browser.

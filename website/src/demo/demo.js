@@ -3,7 +3,7 @@
 (() => {
   const box = document.getElementById('demo')
   if (!box) return
-  const de = document.documentElement.lang === 'de', base = box.dataset.base
+  const de = document.documentElement.lang === 'de', base = box.dataset.base, version = '?v=' + box.dataset.v
   const t = (german, english) => de ? german : english
   const button = box.querySelector('.go'), note = box.querySelector('.note'), holder = box.querySelector('.term')
   const picture = box.querySelector('.picture')
@@ -25,7 +25,7 @@
     button.disabled = true
     const step = text => { note.textContent = text }
     step(t('Lädt die Oberfläche …', 'Loading the interface …'))
-    await load(base + 'vendor/xterm.js')
+    await load(base + 'vendor/xterm.js' + version)
     const term = new Terminal({
       fontSize: 13, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', cursorBlink: false, cols: 100, rows: 34,
       theme: {background: '#121212', foreground: '#e0e0e0'},
@@ -44,14 +44,14 @@
     fit()
 
     step(t('Lädt Python (etwa 10 MB) …', 'Loading Python (about 10 MB) …'))
-    await load(base + 'vendor/pyodide/pyodide.js')
+    await load(base + 'vendor/pyodide/pyodide.js' + version)
     const py = await loadPyodide({indexURL: base + 'vendor/pyodide/'})
     step(t('Lädt BookXP …', 'Loading BookXP …'))
-    const wheels = await (await fetch(base + 'vendor/pyodide/wheels.json')).json()
+    const wheels = await (await fetch(base + 'vendor/pyodide/wheels.json' + version)).json()
     const here = new URL(base + 'vendor/pyodide/', location.href)
     await py.loadPackage(wheels.map(name => new URL(name, here).href), {messageCallback: () => {}})
-    py.unpackArchive(await bytes(base + 'demo/bkx.zip'), 'zip', {extractDir: '/demo'})
-    py.FS.writeFile('/demo/sample.bin', new Uint8Array(await bytes(base + 'demo/sample.bin')))
+    py.unpackArchive(await bytes(base + 'demo/bkx.zip' + version), 'zip', {extractDir: '/demo'})
+    py.FS.writeFile('/demo/sample.bin', new Uint8Array(await bytes(base + 'demo/sample.bin' + version)))
     py.runPython("import sys; sys.path.insert(0, '/demo')")
 
     const demo = py.pyimport('demo')
