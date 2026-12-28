@@ -9,7 +9,7 @@ from pathlib import Path
 import aiohttp
 
 HERE = Path(__file__).resolve().parent
-IMG, PORT, DEBUG = HERE / 'src' / 'img', 8793, 9333
+IMG, PORT, DEBUG = HERE / 'src' / 'img', 8794, 9334
 CHROME = os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 book, second, engine = (str(Path(a).resolve()) for a in sys.argv[1:4])
 tmp = Path(tempfile.mkdtemp())
@@ -50,7 +50,7 @@ async def picture(http, name, action, lang):
                         raise SystemExit(f'{name}: {reply}')
                     return reply['result']
 
-        await call('Emulation.setDeviceMetricsOverride', width=900, height=1000, deviceScaleFactor=2, mobile=False)
+        await call('Emulation.setDeviceMetricsOverride', width=1200, height=900, deviceScaleFactor=2, mobile=False)
         await call('Page.navigate', url=f'http://127.0.0.1:{PORT}/')
         await asyncio.sleep(1.5)
         await call('Runtime.evaluate', awaitPromise=True, expression=
@@ -61,8 +61,8 @@ async def picture(http, name, action, lang):
                "(() => { document.activeElement.blur();"
                " const top = document.querySelector('main').offsetTop;"
                " const bottom = Math.max(...[...document.querySelectorAll('#left, #right')].map(e => e.getBoundingClientRect().bottom));"
-               " return [top, Math.min(bottom + 8, top + 540)]; })()"))['result']['value']
-        data = await call('Page.captureScreenshot', clip={'x': 0, 'y': box[0], 'width': 900, 'height': box[1] - box[0], 'scale': 1})
+               " return [top, Math.min(bottom + 8, top + 710)]; })()"))['result']['value']
+        data = await call('Page.captureScreenshot', clip={'x': 0, 'y': box[0], 'width': 1200, 'height': box[1] - box[0], 'scale': 1})
         (IMG / f'{name}-{lang}.png').write_bytes(base64.b64decode(data['data']))
     urllib.request.urlopen(f'http://127.0.0.1:{DEBUG}/json/close/{target["id"]}')
 
