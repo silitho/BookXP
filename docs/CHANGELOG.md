@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.11 (28.12.2026)
+
+Website: the “About” page starts with the introduction of the earlier text, and the letters “BX” in the logo are black.
+
 ## 0.10.10 (28.12.2026)
 
 The “About” page of the website has a new layout: three steps from book to answer, what BookXP does and does not do, SiCE and BenchLab, and what it is built on.
