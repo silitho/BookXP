@@ -106,7 +106,15 @@ def check_report(source: core.Source) -> analysis.Report:
         counts[f.kind] = counts.get(f.kind, 0) + 1
     detail = ", ".join(f"{n} {kind}" for kind, n in counts.items())
     title = f"{len(findings)} Befunde" + (f": {detail}" if detail else "")
-    return analysis.Report(title, ["Befund", unit, "Stellung"], rows, [f.board for f in findings])
+    boards = [f.board for f in findings]
+    # not faults, so listed after them
+    found, truncated = analysis.transpositions(source)
+    title += f"; {len(found)} Stellungen mit Zugumstellungen" + analysis._cut(truncated)
+    for t in found:
+        lines = [analysis.line_to(board) for board in (t.board, *t.others)]
+        rows.append(["Zugumstellung", "", " = ".join(lines)])
+        boards.append(t.board)
+    return analysis.Report(title, ["Befund", unit, "Stellung"], rows, boards)
 
 
 # --- writing -----------------------------------------------------------------

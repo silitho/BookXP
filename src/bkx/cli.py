@@ -71,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(tools.export(source, args.export, start, args.depth, args.min_share))
             return 0
         if args.gui or args.window:
-            web.serve(source, args.port, args.theme, args.window)
+            other = core.open_source(args.compare, max_ply=args.ply) if args.compare else None
+            web.serve(source, args.port, args.theme, args.window, other, args.depth)
             return 0
         other = core.open_source(args.compare, max_ply=args.ply) if args.compare else None
         report = None

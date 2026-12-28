@@ -36,8 +36,9 @@ Mit installiertem [jja](https://crates.io/crates/jja) (`cargo install jja`) öff
 ```sh
 bkx a.bin --compare b.bin            # Unterschiede
 bkx a.bin --gaps partien.pgn         # häufige Züge, die fehlen
+bkx a.bin --gui --compare b.bin      # beide Bücher auf einem Brett, mit Pfeilen
 bkx a.bin --stats
-bkx a.bin --check                    # und --clean neu.bin
+bkx a.bin --check                    # listet auch Zugumstellungen; und --clean neu.bin
 bkx partien.pgn --export buch.bin --depth 24 --min-share 2
 bkx a.bin --merge b.bin --export zusammen.bin
 bkx partien.pgn --versus             # wo schneidet „new“ auffällig ab

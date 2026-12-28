@@ -109,6 +109,8 @@ Alle drei laufen die Stellungen ab der Grundstellung (Lücken und Statistik eine
 
 Jeder Befund nennt die Art und die Stelle (Zeile, Eintrag oder Partie, ab 1 gezählt).
 
+Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die das Buch über verschiedene Zugfolgen erreicht (abgelaufen wie in Abschnitt 8, höchstens 30 Halbzüge und 100 000 Stellungen). Jede Zeile zeigt die Zugfolgen, mit `=` verbunden; `Enter` springt zur Stellung. Sie sind kein Fehler und werden im Titel getrennt gezählt. Eine bloße Zugwiederholung zählt nicht.
+
 ### Säubern (`--clean NEU`, Taste `c`)
 
 - EPD: schreibt die Zeilen ohne doppelte, beendete, illegale und unlesbare. Gespiegelte und einseitige bleiben.
@@ -161,6 +163,8 @@ Jeder Befund nennt die Art und die Stelle (Zeile, Eintrag oder Partie, ab 1 gez�
 ## 16. Grafische Ansicht
 
 - `--gui` startet einen kleinen Webserver auf 127.0.0.1 (`--port`, Standard 8000) und zeigt: Brett mit gezeichneten Figuren und Feldkoordinaten (links 8 bis 1, unten a bis h), Eröffnungsname, Zugfolge, Tabelle der Buchzüge (anklickbar), zurück, Anfang, Suche, Brettfarbe.
+- Pfeile auf dem Brett zeigen die Buchzüge, breiter bei höherem Anteil; abschaltbar.
+- Mit `--compare B`: Tabelle mit „A %“ und „B %“, Pfeile beider Bücher nebeneinander in zwei Farben, und die Schaltfläche „Unterschiede“ mit der Liste aus Abschnitt 8 (höchstens 2000 Zeilen, Klick springt zur Stellung). Ein zweites Buch lässt sich nur beim Start angeben, nicht im Browser.
 - `--window` zeigt dieselbe Seite in einem eigenen Fenster (braucht pywebview).
 - Antwortet auf dem Port schon ein anderes Programm, starten `--gui`, `--window` und `--web` nicht: Meldung in einem Satz, Rückgabewert 2. Das gilt auch, wenn es auf allen Adressen lauscht.
 - Die Seite liest nur. Anfragen mit fremdem `Host`-Kopf werden abgewiesen.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (28.12.2026)
+
+- The graphical view shows the book moves as arrows. With `--gui --compare B` (or `--window`) it shows both books side by side: two columns, two arrow colours and a clickable list of differences.
+- Check (`--check`, `p`) also lists transpositions: positions the book reaches by different move orders.
+
 ## 0.7.0 (28.12.2026)
 
 - Statistics and gaps now also walk from the start positions of the games, for example games from SPRT matches.

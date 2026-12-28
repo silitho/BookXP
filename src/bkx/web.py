@@ -9,12 +9,13 @@ from urllib.parse import parse_qs, urlsplit
 
 import chess
 
-from . import core
+from . import analysis, core
 
 PAGE = Path(__file__).parent / "data" / "web.html"
 
 
-def position(source: core.Source, openings: core.Openings, moves: str = "", fen: str = "") -> dict:
+def position(source: core.Source, openings: core.Openings, moves: str = "", fen: str = "",
+             other: core.Source | None = None) -> dict:
     board = core.parse_position(fen) if fen else chess.Board()
     for uci in filter(None, moves.split(",")):
         board.push_uci(uci)
@@ -22,6 +23,14 @@ def position(source: core.Source, openings: core.Openings, moves: str = "", fen:
     rows = [{"uci": m.move.uci(), "san": core.german_san(board, m.move), "percent": round(m.percent),
              "weight": m.weight, "games": m.games, "white": m.white, "draws": m.draws, "black": m.black}
             for m in source.moves(board)]
+    if other:
+        second = {m.move.uci(): m for m in other.moves(board)}
+        for row in rows:
+            row["b"] = round(second[row["uci"]].percent) if row["uci"] in second else None
+        own = {row["uci"] for row in rows}
+        rows += [{"uci": uci, "san": core.german_san(board, m.move), "percent": None, "b": round(m.percent),
+                  "weight": 0, "games": 0, "white": 0, "draws": 0, "black": 0}
+                 for uci, m in second.items() if uci not in own]
     last = board.peek() if board.move_stack else None
     return {
         "fen": board.fen(),
@@ -33,10 +42,24 @@ def position(source: core.Source, openings: core.Openings, moves: str = "", fen:
     }
 
 
-def make_server(source: core.Source, port: int, theme: str | None = None) -> ThreadingHTTPServer:
+def differences(a: core.Source, b: core.Source, depth: int = analysis.DEPTH) -> dict:
+    result = analysis.compare(a, b, depth)
+    share = lambda value: None if value is None else round(value)
+    return {
+        "onlyA": result.only_a, "onlyB": result.only_b, "truncated": result.truncated,
+        "total": len(result.differences),
+        "rows": [{"line": analysis.line_to(d.board), "san": core.german_san(d.board, d.move),
+                  "a": share(d.a), "b": share(d.b), "moves": [m.uci() for m in d.board.move_stack]}
+                 for d in result.differences[:2000]],
+    }
+
+
+def make_server(source: core.Source, port: int, theme: str | None = None,
+                other: core.Source | None = None, depth: int = analysis.DEPTH) -> ThreadingHTTPServer:
     openings = core.Openings.load()
     info = {"file": source.path.name, "kind": source.kind, "summary": source.summary(),
-            "theme": theme or core.load_theme(), "themes": core.THEMES}
+            "theme": theme or core.load_theme(), "themes": core.THEMES,
+            "other": other.path.name if other else ""}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -64,7 +87,10 @@ def make_server(source: core.Source, port: int, theme: str | None = None) -> Thr
                 if url.path == "/api/info":
                     return self.send(200, info)
                 if url.path == "/api/position":
-                    return self.send(200, position(source, openings, query.get("moves", ""), query.get("fen", "")))
+                    return self.send(200, position(source, openings, query.get("moves", ""),
+                                                   query.get("fen", ""), other))
+                if url.path == "/api/compare" and other:
+                    return self.send(200, differences(source, other, depth))
                 if url.path == "/api/search":
                     hits = core.search(query.get("q", ""), source, openings)[:200]
                     return self.send(200, [
@@ -88,7 +114,8 @@ def check_port(port: int) -> None:
             raise core.BookError(f"Port {port} ist schon belegt. Mit --port einen anderen wählen.")
 
 
-def serve(source: core.Source, port: int, theme: str | None = None, window: bool = False) -> None:
+def serve(source: core.Source, port: int, theme: str | None = None, window: bool = False,
+          other: core.Source | None = None, depth: int = analysis.DEPTH) -> None:
     check_port(port)
     webview = None
     if window:
@@ -97,7 +124,7 @@ def serve(source: core.Source, port: int, theme: str | None = None, window: bool
         except ImportError as error:
             raise core.BookError('Für --window fehlt pywebview: pip install "bkx[window]"') from error
     try:
-        httpd = make_server(source, port, theme)
+        httpd = make_server(source, port, theme, other, depth)
     except OSError as error:
         raise core.BookError(f"Port {port} ist nicht frei: {error}") from error
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"

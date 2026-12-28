@@ -36,8 +36,9 @@ With [jja](https://crates.io/crates/jja) installed (`cargo install jja`), BookXP
 ```sh
 bkx a.bin --compare b.bin            # differences
 bkx a.bin --gaps games.pgn           # frequent moves the book lacks
+bkx a.bin --gui --compare b.bin      # both books on one board, with arrows
 bkx a.bin --stats
-bkx a.bin --check                    # and --clean new.bin
+bkx a.bin --check                    # also lists transpositions; and --clean new.bin
 bkx games.pgn --export book.bin --depth 24 --min-share 2
 bkx a.bin --merge b.bin --export merged.bin
 bkx games.pgn --versus               # openings where "new" scores strikingly

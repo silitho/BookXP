@@ -44,7 +44,7 @@ Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
 **Buch gegen Buch (BenchLab):** `bkx alt.bin --sprt neu.bin --engine pfad/zu/sice` prüft beide Bücher und zeigt den SPRT-Befehl; `--start` führt ihn aus. Liegt BenchLab nicht in `~/benchlab`: `--benchlab ORDNER`. Er braucht `fastchess` (siehe BenchLab).
 
-**Prüfen und Säubern:** `.bin`: Sortierung, doppelte Einträge, Gewicht 0. EPD: doppelt, gespiegelt, beendet, illegal, einseitig. PGN wird nur geprüft.
+**Prüfen und Säubern:** `.bin`: Sortierung, doppelte Einträge, Gewicht 0. EPD: doppelt, gespiegelt, beendet, illegal, einseitig. PGN wird nur geprüft. Unter den Befunden stehen die **Zugumstellungen** (Stellungen, die über verschiedene Zugfolgen erreicht werden); sie sind kein Fehler.
 
 **Engine:** `--engine PFAD`, sonst `sice` im Suchpfad. `?` markiert Züge, die mindestens 0,50 schlechter als der beste bewerten. Bei kurzer Bedenkzeit schwanken die Werte; mit `--movetime 1` oder mehr sind sie ruhiger.
 
@@ -52,7 +52,9 @@ Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
 **Anpassen (`--tune`):** ändert nur Gewichte nach den Ergebnissen der Partien. Fehlende Stellungen kommen nicht dazu. Ob das Buch dadurch stärker spielt, muss ein SPRT-Match zeigen.
 
-**Grafisch:** `bkx buch.bin --gui` zeigt das Buch im Browser mit Feldkoordinaten am Brett, anklickbaren Zügen und Suche (Ende mit Strg+C). Ist der Port 8000 schon belegt, mit `--port` einen anderen wählen. Vergleich, Prüfen, Engine und Üben gibt es nur in der Terminal-Oberfläche.
+**Grafisch:** `bkx buch.bin --gui` zeigt das Buch im Browser mit Feldkoordinaten am Brett, anklickbaren Zügen und Suche (Ende mit Strg+C). Ist der Port 8000 schon belegt, mit `--port` einen anderen wählen. Prüfen, Engine und Üben gibt es nur in der Terminal-Oberfläche.
+
+**Grafisch vergleichen:** `bkx a.bin --gui --compare b.bin` zeigt beide Anteile, Pfeile in zwei Farben (orange A, grün B) und unter „Unterschiede“ die Liste; ein Klick springt zur Stellung. Bei großen Büchern dauert die Liste einige Sekunden.
 
 **Ohne Python:** `build/bkx DATEI` ist die eigenständige Datei mit allen Funktionen (gebaut mit `tools/build_app.sh`). Der erste Start dauert einige Sekunden.
 

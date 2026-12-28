@@ -163,6 +163,36 @@ def stats(source: core.Source, depth=DEPTH, limit=LIMIT) -> Stats:
     return result
 
 
+# --- transpositions ----------------------------------------------------------
+
+@dataclass
+class Transposition:
+    board: chess.Board  # the position, reached the first way
+    others: list[chess.Board] = field(default_factory=list)  # the same, by other moves
+
+
+def transpositions(source: core.Source, depth=DEPTH, limit=LIMIT) -> tuple[list[Transposition], bool]:
+    """Positions the book reaches by different move orders, and whether the walk was cut."""
+    walk = Walk([source], depth, limit, _starts(source))
+    first = {core.key(board): board for board in walk.starts}
+    found: dict[str, Transposition] = {}
+    for board, (moves,) in walk:
+        if len(board.move_stack) >= depth:
+            continue
+        for m in moves:
+            child = board.copy()
+            child.push(m.move)
+            k = core.key(child)
+            seen = first.setdefault(k, child)
+            # the same position later in its own line is a repetition, not another order
+            if seen is child or (seen.root() == child.root()
+                                 and child.move_stack[:len(seen.move_stack)] == seen.move_stack):
+                continue
+            found.setdefault(k, Transposition(seen)).others.append(child)
+    rows = sorted(found.values(), key=lambda t: len(t.board.move_stack))
+    return rows, walk.truncated
+
+
 # --- two engine versions -----------------------------------------------------
 
 VERSUS_GAMES = 2  # one pair of games with swapped colours
