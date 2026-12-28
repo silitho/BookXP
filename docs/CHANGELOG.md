@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 (28.12.2026)
+
+CTG, ABK and OBK were tested with real books (jja 0.10.0). The help explains what the shares of a CTG book mean. No change to the program.
+
 ## 0.8.0 (28.12.2026)
 
 - The graphical view shows the book moves as arrows. With `--gui --compare B` (or `--window`) it shows both books side by side: two columns, two arrow colours and a clickable list of differences.

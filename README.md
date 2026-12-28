@@ -29,7 +29,7 @@ The core (`bkx.core`) can be imported without the user interface.
 
 ## CTG, ABK, OBK
 
-With [jja](https://crates.io/crates/jja) installed (`cargo install jja`), BookXP opens these books too; `--export new.bin` converts them for good.
+With [jja](https://crates.io/crates/jja) installed (`cargo install jja`), BookXP opens these books too; `--export new.bin` converts them for good. For CTG, shares and weights are those jja computes, not game counts.
 
 ## Analyse and write
 

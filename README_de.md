@@ -29,7 +29,7 @@ Der Kern (`bkx.core`) lässt sich ohne Oberfläche importieren.
 
 ## CTG, ABK, OBK
 
-Mit installiertem [jja](https://crates.io/crates/jja) (`cargo install jja`) öffnet BookXP auch diese Bücher; `--export neu.bin` wandelt sie dauerhaft um.
+Mit installiertem [jja](https://crates.io/crates/jja) (`cargo install jja`) öffnet BookXP auch diese Bücher; `--export neu.bin` wandelt sie dauerhaft um. Bei CTG sind Anteile und Gewichte die von jja errechneten, nicht Partienzahlen.
 
 ## Auswerten und schreiben
 
