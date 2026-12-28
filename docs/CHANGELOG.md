@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.12 (28.12.2026)
+
+Website: the “Features” page has screenshots (search, comparison, practice, engine rating, terminal), the logo is a little lighter, and the introduction of the “About” page is one paragraph.
+
 ## 0.10.11 (28.12.2026)
 
 Website: the “About” page starts with the introduction of the earlier text, and the letters “BX” in the logo are black.

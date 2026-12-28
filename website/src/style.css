@@ -21,7 +21,7 @@ nav .logo{gap:12px;font-weight:800;font-size:22px;margin-right:auto}nav .logo im
 .hero{padding-top:14px}.hero.sub{padding-bottom:clamp(32px,4vw,52px)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,4vw,56px);align-items:center}
 .top p{font-size:19px;margin:18px 0 26px}
-.page h1{font-size:clamp(32px,4.2vw,46px)}.page .lead{margin-top:14px;font-size:19px}
+.page h1{font-size:clamp(32px,4.2vw,46px)}.page .lead{margin-top:14px;font-size:19px;max-width:52em}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:6px;font-weight:700;text-decoration:none;background:var(--accent);color:#10263a;margin:0 10px 10px 0}
 .btn.alt{background:none;color:#fff;border:2px solid #ffffff90}.btn:hover{filter:brightness(1.08)}
 .shot{display:block;width:100%;border-radius:8px}figure{margin:28px 0 0}.dark figure{margin:0}figcaption{padding-top:12px;font-size:15px;color:var(--dim)}.dark figcaption{color:#dbe7f2}
@@ -42,6 +42,8 @@ footer{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-cont
 .family{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px}.family>div{background:var(--bg);border-radius:10px;padding:22px;border-top:4px solid var(--blue)}.family p,.on p{margin-top:6px;color:var(--dim)}
 .on{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px;margin-top:28px}.licence{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim)}
 @media(max-width:820px){.flow,.yn,.family,.on{grid-template-columns:minmax(0,1fr)}.flow>b{transform:rotate(90deg);justify-self:center}}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:40px;align-items:start}.shots.one{grid-template-columns:minmax(0,900px);justify-content:center}.shots figure{margin:0}
+@media(max-width:820px){.shots{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.docs{grid-template-columns:minmax(0,1fr);gap:28px}.toc{position:static;max-height:none;padding:0}}
 @media(max-width:820px){.top,.two,.pairs,.goals{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.cards{grid-template-columns:minmax(0,1fr)}}
