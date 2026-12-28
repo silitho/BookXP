@@ -7,5 +7,6 @@ from bkx import core
 @pytest.fixture(autouse=True)
 def own_settings(tmp_path, monkeypatch):
     monkeypatch.setenv("BKX_CONFIG", str(tmp_path / "config.json"))
+    core.use_language(None)
     yield
-    core.use_names(None)
+    core.use_language(None)

@@ -141,7 +141,7 @@ def test_compare_gaps_stats_screens(tmp_path):
             await pilot.press("escape")
             await pilot.pause()
         table = app.query_one("#moves", DataTable)
-        assert [str(table.get_row_at(i)[1]) for i in range(table.row_count)] == ["fehlt", "100"]
+        assert [str(table.get_row_at(i)[1]) for i in range(table.row_count)] == ["missing", "100"]
         await pilot.press("i")
         assert app.screen.query_one("#report", DataTable) is not None
 

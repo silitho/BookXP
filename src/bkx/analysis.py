@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 import chess
 
 from . import core
+from .i18n import tr
 
 DEPTH = 30
 LIMIT = 100_000
@@ -107,8 +108,8 @@ def line_to(board: chess.Board) -> str:
     root = board.root()
     line = core.line_text(board.move_stack, root)
     if core.key(root) == core.START_KEY:
-        return line or "Start"
-    return f"{line} ab {root.epd()}" if line else root.epd()
+        return line or tr("Start")
+    return tr("{line} from {position}", line=line, position=root.epd()) if line else root.epd()
 
 
 def gaps(book: core.Source, games: core.Source, min_games=5, depth=DEPTH, limit=LIMIT) -> Gaps:
@@ -241,15 +242,15 @@ def _beginning(openings, headers, movetext):
             break
         last = openings.by_key.get(core.key(board)) or last
     if not last:
-        return core.START_KEY, "ohne Eröffnungsnamen", chess.Board()
+        return core.START_KEY, tr("no opening name"), chess.Board()
     return last.name, last.name, last.board.copy()
 
 
 def versus(source: core.Source, player="new", min_games=VERSUS_GAMES) -> Versus:
     if not isinstance(source, core.PgnSource):
-        raise core.BookError("Für den Vergleich zweier Versionen braucht es eine PGN-Datei.")
+        raise core.BookError(tr("Comparing two versions needs a PGN file."))
     openings = core.Openings.load()
-    total = Opened("Gesamt", chess.Board())
+    total = Opened(tr("Total"), chess.Board())
     groups: dict[str, Opened] = {}
     players = set()
     for headers, movetext in core.pgn_games(source.path):
@@ -268,8 +269,9 @@ def versus(source: core.Source, player="new", min_games=VERSUS_GAMES) -> Versus:
             row.draws += points == 0
             row.losses += points == -1
     if not total.games:
-        names = ", ".join(sorted(filter(None, players))) or "keine"
-        raise core.BookError(f"Keine gewerteten Partien von {player!r}. Namen in der Datei: {names}")
+        names = ", ".join(sorted(filter(None, players))) or tr("none")
+        raise core.BookError(tr("No decided games of {player}. Names in the file: {names}",
+                                player=repr(player), names=names))
     rows = [g for g in groups.values() if g.games >= min_games and abs(g.score - 50) >= VERSUS_EDGE]
     rows.sort(key=lambda g: (g.score, -g.games))
     return Versus(rows, total)
@@ -286,11 +288,11 @@ class Report:
 
 
 def _share(value):
-    return "fehlt" if value is None else f"{value:.0f} %"
+    return tr("missing") if value is None else f"{value:.0f} %"
 
 
 def _cut(truncated):
-    return " (bei der Stellungsgrenze abgebrochen)" if truncated else ""
+    return tr(" (stopped at the position limit)") if truncated else ""
 
 
 def _start_note(source):
@@ -298,46 +300,50 @@ def _start_note(source):
     count = getattr(source, "own_start", 0)
     if not count:
         return ""
-    return (f"\nHinweis: {count} von {source.games} Partien beginnen nicht in der Grundstellung; "
-            "sie sind ab ihrer Startstellung ausgewertet.")
+    return "\n" + tr("Note: {count} of {games} games do not begin in the initial position; "
+                     "they are walked from their own start position.", count=count, games=source.games)
 
 
 def compare_report(a, b, depth=DEPTH) -> Report:
     r = compare(a, b, depth)
-    title = (f"{len(r.differences)} Unterschiede; Stellungen nur in {a.path.name}: {r.only_a}, "
-             f"nur in {b.path.name}: {r.only_b}{_cut(r.truncated)}")
+    title = tr("{n} differences; positions only in {a}: {only_a}, only in {b}: {only_b}",
+               n=len(r.differences), a=a.path.name, only_a=r.only_a, b=b.path.name,
+               only_b=r.only_b) + _cut(r.truncated)
     rows, boards = [], []
     for d in r.differences:
-        rows.append([line_to(d.board), core.german_san(d.board, d.move),
-                     _share(d.a), _share(d.b)])
+        rows.append([line_to(d.board), core.san(d.board, d.move), _share(d.a), _share(d.b)])
         boards.append(d.board)
-    return Report(title, ["Nach", "Zug", "A", "B"], rows, boards)
+    return Report(title, [tr("After"), tr("Move"), "A", "B"], rows, boards)
 
 
 def gaps_report(book, games, min_games=5, depth=DEPTH) -> Report:
     r = gaps(book, games, min_games, depth)
-    rows = [[line_to(g.board), core.german_san(g.board, g.move),
-             str(g.games), "Buch endet" if g.book_ends else "Zug fehlt"] for g in r.gaps]
-    title = f"{len(rows)} Lücken gegenüber {games.path.name}{_cut(r.truncated)}{_start_note(games)}"
-    return Report(title, ["Nach", "Zug", "Partien", "Art"], rows, [g.board for g in r.gaps])
+    rows = [[line_to(g.board), core.san(g.board, g.move),
+             str(g.games), tr("book ends") if g.book_ends else tr("move missing")] for g in r.gaps]
+    title = (tr("{n} gaps against {name}", n=len(rows), name=games.path.name)
+             + _cut(r.truncated) + _start_note(games))
+    return Report(title, [tr("After"), tr("Move"), tr("Games"), tr("Kind")], rows, [g.board for g in r.gaps])
 
 
 def stats_report(source, depth=DEPTH) -> Report:
     s = stats(source, depth)
     if isinstance(source, core.EpdSource):
-        title = f"{s.positions} Stellungen"
+        title = tr("{n} positions", n=s.positions)
     else:
-        title = (f"{s.positions} Stellungen mit Zügen, {s.moves} Züge, "
-                 f"{s.average:.2f} je Stellung, Tiefe {s.depth} Halbzüge{_cut(s.truncated)}{_start_note(source)}")
+        title = (tr("{positions} positions with moves, {moves} moves, {average} per position, depth {depth} plies",
+                    positions=s.positions, moves=s.moves, average=f"{s.average:.2f}", depth=s.depth)
+                 + _cut(s.truncated) + _start_note(source))
     rows = [[name, str(n)] for name, n in s.families.most_common()]
-    return Report(title, ["Eröffnung", "Stellungen"], rows, [None] * len(rows))
+    return Report(title, [tr("Opening"), tr("Positions")], rows, [None] * len(rows))
 
 
 def versus_report(source, player="new", min_games=VERSUS_GAMES) -> Report:
     v = versus(source, player, min_games)
     t = v.total
-    title = (f"{player}: {t.score:.1f} % aus {t.games} Partien; auffällig: {len(v.openings)} Eröffnungen "
-             f"(ab {min_games} Partien, höchstens {50 - VERSUS_EDGE} % oder mindestens {50 + VERSUS_EDGE} %)")
+    title = tr("{player}: {score} % from {games} games; striking: {n} openings "
+               "(from {min} games on, at most {low} % or at least {high} %)",
+               player=player, score=f"{t.score:.1f}", games=t.games, n=len(v.openings),
+               min=min_games, low=50 - VERSUS_EDGE, high=50 + VERSUS_EDGE)
     rows = [[o.label, str(o.games), f"+{o.wins} ={o.draws} −{o.losses}", f"{o.score:.0f} %"] for o in v.openings]
-    return Report(title, ["Eröffnung oder Stellung", "Partien", "+ = −", "Punkte"], rows,
+    return Report(title, [tr("Opening or position"), tr("Games"), "+ = −", tr("Score")], rows,
                   [o.board for o in v.openings])

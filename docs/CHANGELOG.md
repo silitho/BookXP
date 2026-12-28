@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.2 (28.12.2026)
+
+BookXP now speaks English and German; English is the default.
+
+- New: `--lang en|de` for one run; the setting `s` switches and saves the language.
+- Command line, terminal interface, graphical view, result lists, piece letters and opening names follow the language. For German, use `--lang de` or choose it under `s`.
+- The former setting for the opening names alone is gone; `--names` still overrides them for one run.
+- `--theme` takes `blue|wood|green|gray`; the German names still work.
+- BenchLab runs started with `--sprt` are now named `book-…`.
+
 ## 0.8.1 (28.12.2026)
 
 CTG, ABK and OBK were tested with real books (jja 0.10.0). The help explains what the shares of a CTG book mean. No change to the program.

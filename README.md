@@ -19,7 +19,7 @@ python3 -m venv .venv
 .venv/bin/bkx book.bin --web          # in the browser at http://127.0.0.1:8000
 ```
 
-`--theme blau|holz|gruen|grau`, `--names de|en` (language of the opening names, default German), `--ply N` (PGN depth, default 40), `--port N` (default 8000; a port in use is reported). The user interface is in German. See [help.md](help.md) for the keys.
+`--lang en|de` (default English; the settings dialog `s` saves the language), `--theme blue|wood|green|gray`, `--names en|de` (opening names only), `--ply N` (PGN depth, default 40), `--port N` (default 8000; a port in use is reported). BookXP speaks English and German. See [help.md](help.md) (German: [help_de.md](help_de.md)) for the keys.
 
 The core (`bkx.core`) can be imported without the user interface.
 

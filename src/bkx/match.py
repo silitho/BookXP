@@ -14,15 +14,16 @@ from pathlib import Path
 import chess
 
 from . import core, tools
+from .i18n import tr
 
-SERIOUS = ("nicht sortiert", "doppelt")  # the engine would not find or weigh moves as meant
+SERIOUS = ("not sorted", "duplicate")  # the engine would not find or weigh moves as meant
 
 
 def _script(folder: str | None) -> Path:
     folder = folder or core.load_setting("benchlab") or str(Path.home() / "benchlab")
     script = Path(folder).expanduser() / "sprt" / "sprt.py"
     if not script.is_file():
-        raise core.BookError(f"BenchLab nicht gefunden ({script}). Mit --benchlab ORDNER angeben.")
+        raise core.BookError(tr("BenchLab not found ({script}). Give it with --benchlab FOLDER.", script=script))
     return script
 
 
@@ -33,7 +34,7 @@ def _openings(new: Path) -> Path:
     if not path.exists():
         path.write_text(text, encoding="utf-8")
     elif path.read_text(encoding="utf-8") != text:
-        raise core.BookError(f"Die Datei gibt es schon: {path}")
+        raise core.BookError(tr("The file already exists: {path}", path=path))
     return path
 
 
@@ -43,30 +44,31 @@ def command(old: Path, new: Path, engine: str, script: Path, openings: Path, pyt
 
     return [python, str(script), "start", "--new", engine, "--base", engine,
             *options("new", new), *options("base", old),
-            "--openings", str(openings.resolve()), "--name", f"buch-{new.stem}",
-            "--title", f"Buch {new.name} gegen {old.name}"]
+            "--openings", str(openings.resolve()), "--name", f"book-{new.stem}",
+            "--title", tr("Book {new} against {old}", new=new.name, old=old.name)]
 
 
 def sprt(old: core.Source, new: core.Source, engine: str | None, benchlab: str | None, run: bool) -> int:
     """Checks both books, then prints the BenchLab command and, if asked, runs it."""
     for book in (old, new):
         if type(book) is not core.PolyglotSource or book.data_path != book.path:
-            raise core.BookError("Ein SPRT geht nur mit zwei .bin-Büchern.")
+            raise core.BookError(tr("An SPRT needs two .bin books."))
         found = [f.kind for f in tools.check(book)]
         if any(kind in found for kind in SERIOUS):
-            raise core.BookError(f"{book.path.name} ist fehlerhaft, erst säubern (--clean).")
-        print(f"{book.path.name}: {book.entries} Einträge, {len(found)} Befunde")
+            raise core.BookError(tr("{name} is faulty, clean it first (--clean).", name=book.path.name))
+        print(tr("{name}: {entries} entries, {findings} findings",
+                 name=book.path.name, entries=book.entries, findings=len(found)))
     engine = engine or core.load_setting("engine") or shutil.which("sice")
     if not engine or not Path(engine).is_file():
-        raise core.BookError("Keine Engine. Mit --engine PFAD angeben.")
+        raise core.BookError(tr("No engine. Give one with --engine PATH."))
     script = _script(benchlab)
     # the single file of BookXP has no Python that could run BenchLab
     python = shutil.which("python3") if getattr(sys, "frozen", False) else sys.executable
     if not python:
-        raise core.BookError("Für BenchLab braucht es python3 im Suchpfad.")
+        raise core.BookError(tr("BenchLab needs python3 on the search path."))
     line = command(old.path, new.path, str(Path(engine).resolve()), script, _openings(new.path), python)
     print(shlex.join(line))
     if not run:
-        print("Gestartet wird mit --start, aus dem Ordner, in dem BenchLab die Läufe ablegen soll.")
+        print(tr("Start it with --start, from the folder in which BenchLab should keep the runs."))
         return 0
     return subprocess.run(line).returncode

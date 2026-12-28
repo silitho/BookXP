@@ -38,7 +38,7 @@ def test_eval_report(book, capsys, monkeypatch):
     monkeypatch.setattr(engine, "command", lambda path: FAKE)
     assert cli.main([str(book.path), "--eval", "--engine", "x", "--movetime", "0.01", "--print"]) == 0
     out = capsys.readouterr().out
-    assert "1 schwache Züge" in out and "g4" in out
+    assert "1 weak moves" in out and "g4" in out
 
 
 def test_engine_missing(book, capsys):
@@ -78,7 +78,7 @@ def test_drill_screen(book):
         app.screen.query_one(Input).value = "e2e4"
         await pilot.press("enter")
         await pilot.pause()
-        assert "1 von 1" in str(app.screen.query_one("#feedback", Static).content)
+        assert "1 of 1" in str(app.screen.query_one("#feedback", Static).content)
         await pilot.press("escape")
 
     run(app, script)

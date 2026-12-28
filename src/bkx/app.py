@@ -1,6 +1,7 @@
 """Textual user interface."""
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import chess
@@ -13,9 +14,10 @@ from textual.screen import ModalScreen
 from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, Tree
 from textual.widgets.option_list import Option
 
-from . import analysis, core, engine, tools
+from . import analysis, core, engine, i18n, tools
+from .i18n import tr
 
-THEME_NAMES = {"blau": "Blau", "holz": "Holz", "gruen": "Grün", "grau": "Grau"}
+THEME_NAMES = {"blau": "Blue", "holz": "Wood", "gruen": "Green", "grau": "Gray"}
 # no variation selectors: terminals disagree about their width
 GLYPHS = {chess.PAWN: "♟", chess.KNIGHT: "♞", chess.BISHOP: "♝",
           chess.ROOK: "♜", chess.QUEEN: "♛", chess.KING: "♚"}
@@ -59,9 +61,24 @@ def result_bar(move: core.BookMove, width: int = 10) -> Text:
             + Text("█" * black, "#3a3a3a"))
 
 
-class SearchScreen(ModalScreen):
-    BINDINGS = [Binding("escape", "dismiss", "Schließen")]
+def localize(node) -> None:
+    """Puts the key descriptions of a widget or app into the current language."""
+    english = {b.key: b.description for cls in reversed(type(node).__mro__)
+               for b in cls.__dict__.get("BINDINGS", []) if isinstance(b, Binding)}
+    for key, bindings in node._bindings.key_to_bindings.items():
+        if key in english:
+            node._bindings.key_to_bindings[key] = [replace(b, description=tr(english[key])) for b in bindings]
 
+
+class Dialog(ModalScreen):
+    BINDINGS = [Binding("escape", "dismiss", "Close")]
+
+    def __init__(self):
+        super().__init__()
+        localize(self)
+
+
+class SearchScreen(Dialog):
     def __init__(self, source, openings):
         super().__init__()
         self.source, self.openings = source, openings
@@ -69,12 +86,12 @@ class SearchScreen(ModalScreen):
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog"):
-            yield Input(placeholder="FEN, Zugfolge, ECO-Code oder Name (deutsch oder englisch), dann Enter", id="query")
+            yield Input(placeholder=tr("FEN, moves, ECO code or name (English or German), then Enter"), id="query")
             yield Static("", id="count")
             yield DataTable(id="hits", cursor_type="row")
 
     def on_mount(self) -> None:
-        self.query_one("#hits", DataTable).add_columns("ECO", "in Datei", "Name", "Züge")
+        self.query_one("#hits", DataTable).add_columns("ECO", tr("in file"), tr("Name"), tr("Moves"))
 
     @on(Input.Submitted)
     def run_search(self, event: Input.Submitted) -> None:
@@ -82,8 +99,8 @@ class SearchScreen(ModalScreen):
         table = self.query_one("#hits", DataTable)
         table.clear()
         for h in self.hits:
-            table.add_row(h.eco, "ja" if h.in_book else "nein", h.name, core.line_text(h.moves))
-        self.query_one("#count", Static).update(f"{len(self.hits)} Treffer")
+            table.add_row(h.eco, tr("yes") if h.in_book else tr("no"), h.name, core.line_text(h.moves))
+        self.query_one("#count", Static).update(tr("{n} hits", n=len(self.hits)))
         if self.hits:
             table.focus()
 
@@ -92,20 +109,18 @@ class SearchScreen(ModalScreen):
         self.dismiss(self.hits[event.cursor_row])
 
 
-class SettingsScreen(ModalScreen):
-    BINDINGS = [Binding("escape", "dismiss", "Schließen")]
-
-    def __init__(self, current: str, names: str):
+class SettingsScreen(Dialog):
+    def __init__(self, current: str):
         super().__init__()
-        self.current, self.names = current, names
+        self.current = current
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog small"):
-            yield Static("Einstellungen")
+            yield Static(tr("Settings"))
             yield OptionList(
-                *(Option(f"Brettfarbe: {name}", id=theme) for theme, name in THEME_NAMES.items()),
-                *(Option(f"Eröffnungsnamen: {name}" + (" ✓" if code == self.names else ""), id=f"names:{code}")
-                  for code, name in core.NAME_LANGUAGES.items()))
+                *(Option(tr("Board colour: {name}", name=tr(name)), id=theme) for theme, name in THEME_NAMES.items()),
+                *(Option(tr("Language: {name}", name=name) + (" ✓" if code == i18n.language() else ""),
+                         id=f"lang:{code}") for code, name in i18n.LANGUAGES.items()))
 
     def on_mount(self) -> None:
         options = self.query_one(OptionList)
@@ -117,8 +132,7 @@ class SettingsScreen(ModalScreen):
         self.dismiss(event.option.id)
 
 
-class AskFile(ModalScreen):
-    BINDINGS = [Binding("escape", "dismiss", "Schließen")]
+class AskFile(Dialog):
 
     def __init__(self, question: str):
         super().__init__()
@@ -127,15 +141,14 @@ class AskFile(ModalScreen):
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog ask"):
             yield Static(self.question)
-            yield Input(placeholder="Pfad zur Datei, dann Enter")
+            yield Input(placeholder=tr("Path of the file, then Enter"))
 
     @on(Input.Submitted)
     def chosen(self, event: Input.Submitted) -> None:
         self.dismiss(event.value.strip() or None)
 
 
-class ReportScreen(ModalScreen):
-    BINDINGS = [Binding("escape", "dismiss", "Schließen")]
+class ReportScreen(Dialog):
 
     def __init__(self, report: analysis.Report):
         super().__init__()
@@ -161,8 +174,7 @@ class ReportScreen(ModalScreen):
             self.dismiss(board)
 
 
-class DrillScreen(ModalScreen):
-    BINDINGS = [Binding("escape", "dismiss", "Schließen")]
+class DrillScreen(Dialog):
 
     def __init__(self, drill: engine.Drill, theme: str):
         super().__init__()
@@ -172,16 +184,17 @@ class DrillScreen(ModalScreen):
         with Vertical(classes="dialog"):
             yield Static(id="drillboard")
             yield Static(id="feedback")
-            yield Input(placeholder="Dein Zug, dann Enter (leer: Buchzüge zeigen)")
+            yield Input(placeholder=tr("Your move, then Enter (empty: show the book moves)"))
 
     def on_mount(self) -> None:
-        self.draw("Du bist am Zug.")
+        self.draw(tr("Your move."))
 
     def draw(self, message: str) -> None:
         tall = self.app.size.height >= 32
         self.query_one("#drillboard", Static).update(board_text(self.drill.board, self.board_theme, tall))
         if self.drill.done:
-            message += f"  Ende des Buchs: {self.drill.first_try} von {self.drill.asked} auf Anhieb."
+            message += "  " + tr("End of the book: {right} of {asked} at the first try.",
+                                 right=self.drill.first_try, asked=self.drill.asked)
             self.query_one(Input).disabled = True
         self.query_one("#feedback", Static).update(Text(message))
 
@@ -190,45 +203,44 @@ class DrillScreen(ModalScreen):
         text = event.value.strip()
         event.input.value = ""
         if not text:
-            self.draw("Im Buch: " + ", ".join(self.drill.expected()))
+            self.draw(tr("In the book: {moves}", moves=", ".join(self.drill.expected())))
             return
         result = self.drill.try_move(text)
         if result == engine.RIGHT:
-            reply = f" Antwort: {self.drill.reply}." if self.drill.reply else ""
-            self.draw(f"Richtig.{reply}")
+            reply = " " + tr("Reply: {move}.", move=self.drill.reply) if self.drill.reply else ""
+            self.draw(tr("Right.") + reply)
         elif result == engine.NOT_IN_BOOK:
-            self.draw("Nicht im Buch, noch einmal.")
+            self.draw(tr("Not in the book, try again."))
         else:
-            self.draw("Diesen Zug gibt es hier nicht.")
+            self.draw(tr("There is no such move here."))
 
 
 KEYS = """\
-↑ ↓      Zug, Stellung oder Knoten wählen
-Enter →  Zug ausführen
-←        einen Zug zurück
-Pos1     Grundstellung (Mac: Fn + ←)
-Tab      zwischen den Bereichen wechseln
-/        Suchen
-v        mit zweitem Buch vergleichen
-l        Lücken gegenüber PGN
-i        Statistik
-w        Versionen: wo schneidet new auffällig ab (PGN)
-p        prüfen
-c        gesäuberte Kopie schreiben
-e        Baum ab hier exportieren
-g        Engine bewertet die Züge
-u        Linie üben
-s        Einstellungen
-Esc      Dialog schließen
-q        Ende"""
+↑ ↓      choose a move, position or node
+Enter →  play the move
+←        one move back
+Home     start position (Mac: Fn + ←)
+Tab      switch between the panels
+/        search
+v        compare with a second book
+l        gaps against a PGN
+i        statistics
+w        versions: where new scores strikingly (PGN)
+p        check
+c        write a cleaned copy
+e        export the tree from here
+g        the engine rates the moves
+u        practise a line
+s        settings
+Esc      close a dialog
+q        quit"""
 
 
-class KeysScreen(ModalScreen):
-    BINDINGS = [Binding("escape", "dismiss", "Schließen")]
+class KeysScreen(Dialog):
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog keys"):
-            yield Static(Text(KEYS))
+            yield Static(Text(tr(KEYS)))
 
 
 class BkxApp(App):
@@ -252,34 +264,34 @@ class BkxApp(App):
     .keys { width: 56; height: 20; overflow-y: auto; }
     """
     BINDINGS = [
-        Binding("right", "play", "Ausführen", priority=True, show=False),
-        Binding("left", "back", "Zurück", priority=True),
-        Binding("home", "start", "Anfang", priority=True, show=False),
-        Binding("slash", "search", "Suchen", key_display="/"),
-        Binding("v", "compare", "Vergleich"),
-        Binding("l", "gaps", "Lücken"),
-        Binding("i", "stats", "Statistik", show=False),
-        Binding("w", "versus", "Versionen", show=False),
-        Binding("p", "check", "Prüfen"),
-        Binding("c", "clean", "Säubern", show=False),
+        Binding("right", "play", "Play", priority=True, show=False),
+        Binding("left", "back", "Back", priority=True),
+        Binding("home", "start", "Start", priority=True, show=False),
+        Binding("slash", "search", "Search", key_display="/"),
+        Binding("v", "compare", "Compare"),
+        Binding("l", "gaps", "Gaps"),
+        Binding("i", "stats", "Statistics", show=False),
+        Binding("w", "versus", "Versions", show=False),
+        Binding("p", "check", "Check"),
+        Binding("c", "clean", "Clean", show=False),
         Binding("e", "export", "Export", show=False),
         Binding("g", "engine", "Engine"),
-        Binding("u", "drill", "Üben"),
-        Binding("s", "settings", "Einstellungen", show=False),
-        Binding("question_mark", "keys", "Alle Tasten", key_display="?"),
-        Binding("q", "quit", "Ende"),
+        Binding("u", "drill", "Practise"),
+        Binding("s", "settings", "Settings", show=False),
+        Binding("question_mark", "keys", "All keys", key_display="?"),
+        Binding("q", "quit", "Quit"),
     ]
 
     def __init__(self, source: core.Source, theme_name: str | None = None,
                  other: core.Source | None = None, report: analysis.Report | None = None,
                  engine_command: list[str] | None = None, movetime: float = 0.5):
         super().__init__()
+        localize(self)
         self.source = source
         self.other = other
         self.report = report
         self.engine_command, self.movetime = engine_command, movetime
-        self.names = core.load_names()
-        self.openings = core.Openings.load(self.names)
+        self.openings = core.Openings.load()
         self.board_theme = theme_name or core.load_theme()
         self.board = chess.Board()
         self.shown: list[core.BookMove] = []
@@ -297,7 +309,7 @@ class BkxApp(App):
             with Vertical(id="middle", classes="panel"):
                 if self.is_epd:
                     yield DataTable(id="positions", cursor_type="row")
-                yield Tree("Grundstellung", data=[], id="tree")
+                yield Tree(tr("Start position"), data=[], id="tree")
             with Vertical(id="right", classes="panel"):
                 yield DataTable(id="moves", cursor_type="row", cursor_foreground_priority="renderable")
         yield Footer()
@@ -307,17 +319,11 @@ class BkxApp(App):
         return isinstance(self.source, core.EpdSource)
 
     def on_mount(self) -> None:
-        self.sub_title = f"{self.source.path.name} · {self.source.kind} · {self.source.summary()}"
-        self.query_one("#left").border_title = "Stellung"
-        self.query_one("#middle").border_title = "Stellungen und Baum" if self.is_epd else "Baum"
-        self.query_one("#right").border_title = "Züge"
+        self.set_titles()
         table = self.query_one("#moves", DataTable)
         self.add_columns()
         if self.is_epd:
-            positions = self.query_one("#positions", DataTable)
-            positions.add_columns("Nr.", "FEN")
-            for number, board in enumerate(self.source.positions, 1):
-                positions.add_row(str(number), board.epd())
+            self.fill_positions()
         tree = self.query_one("#tree", Tree)
         self.fill(tree.root)
         tree.root.expand()
@@ -326,15 +332,48 @@ class BkxApp(App):
         if self.report:
             self.open_report(self.report)
 
+    def set_titles(self) -> None:
+        self.sub_title = f"{self.source.path.name} · {tr(self.source.kind)} · {self.source.summary()}"
+        self.query_one("#left").border_title = tr("Position")
+        self.query_one("#middle").border_title = tr("Positions and tree") if self.is_epd else tr("Tree")
+        self.query_one("#right").border_title = tr("Moves")
+
+    def fill_positions(self) -> None:
+        positions = self.query_one("#positions", DataTable)
+        positions.add_columns(tr("No."), "FEN")
+        for number, board in enumerate(self.source.positions, 1):
+            positions.add_row(str(number), board.epd())
+
+    def retranslate(self) -> None:
+        """Redraws the main view after the language was changed."""
+        localize(self)
+        self.refresh_bindings()
+        self.openings = core.Openings.load()
+        self.set_titles()
+        self.add_columns()
+        board = self.board
+        if self.is_epd:  # relabelled, not refilled: that would move the board
+            positions = self.query_one("#positions", DataTable)
+            next(iter(positions.columns.values())).label = Text(tr("No."))
+            positions.refresh()
+        tree = self.query_one("#tree", Tree)
+        tree.clear()
+        tree.root.set_label(tr("Start position"))
+        self.fill(tree.root)
+        tree.root.expand()
+        self.board = board
+        self.refresh_position(keep_ratings=True)
+        self.sync_tree()
+
     def add_columns(self) -> None:
         table = self.query_one("#moves", DataTable)
         table.clear(columns=True)
         if isinstance(self.source, core.PolyglotSource):
-            columns = ["Zug", "%", "Gewicht", "Anteil"]
+            columns = [tr("Move"), "%", tr("Weight"), tr("Share")]
         elif isinstance(self.source, core.PgnSource):
-            columns = ["Zug", "Partien", "W %", "R %", "S %", "W / R / S"]
+            columns = [tr("Move"), tr("Games"), tr("Wh %"), tr("Dr %"), tr("Bl %"), tr("W / D / B")]
         else:
-            columns = ["Zug", "Name"]
+            columns = [tr("Move"), tr("Name")]
         if self.other:
             columns.insert(1, "B %")
         if self.ratings:
@@ -369,9 +408,9 @@ class BkxApp(App):
         # positions reached by search have no move history
         name = f"{found[1]} ({found[0]})" if found else ""
         line = core.line_text(self.board.move_stack, self.board.root()) if self.board.move_stack else ""
-        side = "Weiß" if self.board.turn else "Schwarz"
+        side = tr("White to move") if self.board.turn else tr("Black to move")
         self.query_one("#info", Static).update(
-            Text("\n".join(filter(None, [name, line, f"{side} am Zug"]))))
+            Text("\n".join(filter(None, [name, line, side]))))
         table = self.query_one("#moves", DataTable)
         table.clear()
         self.shown = self.source.moves(self.board)
@@ -386,12 +425,12 @@ class BkxApp(App):
                 if move.move in own:
                     cells = self.row(move)
                 else:
-                    cells = [core.german_san(self.board, move.move), "fehlt"]
+                    cells = [core.san(self.board, move.move), tr("missing")]
                     cells += [""] * (len(table.columns) - 3 - bool(self.ratings))
                 other = share.get(move.move)
-                cells.insert(1, "fehlt" if other is None else f"{other:.0f}")
+                cells.insert(1, tr("missing") if other is None else f"{other:.0f}")
                 self.add_move(table, move.move, cells)
-        self.query_one("#right").border_subtitle = "" if self.shown else "keine Züge"
+        self.query_one("#right").border_subtitle = "" if self.shown else tr("no moves")
 
     def add_move(self, table: DataTable, move: chess.Move, cells: list) -> None:
         if self.ratings:
@@ -400,7 +439,7 @@ class BkxApp(App):
         table.add_row(*cells)
 
     def row(self, move: core.BookMove) -> list:
-        label = core.german_san(self.board, move.move)
+        label = core.san(self.board, move.move)
         if isinstance(self.source, core.PolyglotSource):
             return [label, f"{move.percent:.0f}", str(move.weight), bar(move.percent)]
         if isinstance(self.source, core.PgnSource):
@@ -515,7 +554,7 @@ class BkxApp(App):
                 self.refresh_position()
                 self.open_report(report)
 
-        self.push_screen(AskFile("Zweites Buch zum Vergleichen"), load)
+        self.push_screen(AskFile(tr("Second book to compare with")), load)
 
     def action_gaps(self) -> None:
         def load(path: str | None) -> None:
@@ -523,13 +562,13 @@ class BkxApp(App):
                 try:
                     games = core.open_source(Path(path).expanduser())
                     if not isinstance(games, core.PgnSource):
-                        raise core.BookError("Für die Lückensuche braucht es eine PGN-Datei.")
+                        raise core.BookError(tr("Finding gaps needs a PGN file."))
                 except core.BookError as error:
                     self.notify(str(error), severity="error")
                     return
                 self.open_report(analysis.gaps_report(self.source, games))
 
-        self.push_screen(AskFile("Partien (PGN) für die Lückensuche"), load)
+        self.push_screen(AskFile(tr("Games (PGN) for finding gaps")), load)
 
     def action_stats(self) -> None:
         self.open_report(analysis.stats_report(self.source))
@@ -556,11 +595,11 @@ class BkxApp(App):
         self.push_screen(AskFile(question), run)
 
     def action_clean(self) -> None:
-        self.write("Gesäuberte Kopie schreiben nach", lambda path: tools.clean(self.source, path))
+        self.write(tr("Write a cleaned copy to"), lambda path: tools.clean(self.source, path))
 
     def action_export(self) -> None:
         board = self.board.copy()
-        self.write("Baum ab der angezeigten Stellung nach (.bin, .pgn, .epd)",
+        self.write(tr("Write the tree from the shown position to (.bin, .pgn, .epd)"),
                    lambda path: tools.export(self.source, path, board))
 
     def action_keys(self) -> None:
@@ -568,21 +607,21 @@ class BkxApp(App):
 
     def action_drill(self) -> None:
         if not self.shown:
-            self.notify("Hier hat das Buch keinen Zug.", severity="warning")
+            self.notify(tr("The book has no move here."), severity="warning")
             return
         self.push_screen(DrillScreen(engine.Drill(self.source, self.board), self.board_theme))
 
     def action_engine(self) -> None:
         moves = [m.move for m in self.source.moves(self.board)]
         if not moves:
-            self.notify("Hier hat das Buch keinen Zug.", severity="warning")
+            self.notify(tr("The book has no move here."), severity="warning")
             return
         try:
             cmd = self.engine_command or engine.command(None)
         except core.BookError as error:
             self.notify(str(error), severity="error")
             return
-        self.notify("Die Engine rechnet …", timeout=2)
+        self.notify(tr("The engine is thinking …"), timeout=2)
         self.evaluate(cmd, self.board.copy(), moves)
 
     @work(thread=True, exclusive=True)
@@ -607,20 +646,19 @@ class BkxApp(App):
             if not choice:
                 return
             try:
-                if choice.startswith("names:"):
-                    self.names = choice.removeprefix("names:")
-                    core.use_names(self.names)  # reports follow too
-                    self.openings = core.Openings.load(self.names)
-                    self.refresh_position(keep_ratings=True)
-                    core.save_setting("names", self.names)
+                if choice.startswith("lang:"):
+                    language = choice.removeprefix("lang:")
+                    core.use_language(language)  # reports follow too
+                    self.retranslate()
+                    core.save_setting("language", language)
                 else:
                     self.board_theme = choice
                     self.draw_board()
                     core.save_theme(choice)
             except OSError as error:
-                self.notify(f"Nicht gespeichert: {error}", severity="warning")
+                self.notify(tr("Not saved: {error}", error=error), severity="warning")
 
-        self.push_screen(SettingsScreen(self.board_theme, self.names), apply)
+        self.push_screen(SettingsScreen(self.board_theme), apply)
 
     def check_action(self, action: str, parameters) -> bool:
         # the keys of the main view must not fire while a dialog is open

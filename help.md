@@ -1,61 +1,61 @@
-# BookXP: Hilfe
+# BookXP: Help
 
-`bkx DATEI` öffnet ein Buch (`.bin`), Partien (`.pgn`) oder Stellungen (`.epd`).
+`bkx FILE` opens a book (`.bin`), games (`.pgn`) or positions (`.epd`).
 
-| Taste | Wirkung |
+| Key | Effect |
 |---|---|
-| `↑` `↓` | Zug, Stellung oder Knoten wählen |
-| `Enter`, `→` | Zug ausführen |
-| `←` | einen Zug zurück |
-| `Pos1` | Grundstellung |
-| `Tab` | zwischen den Bereichen wechseln |
-| `/` | Suchen |
-| `v` | mit zweitem Buch vergleichen |
-| `l` | Lücken gegenüber PGN |
-| `i` | Statistik |
-| `w` | Versionen: wo schneidet `new` auffällig ab (PGN) |
-| `p` | prüfen |
-| `c` | gesäuberte Kopie schreiben |
-| `e` | Baum ab der angezeigten Stellung exportieren |
-| `g` | Engine bewertet die Züge der Stellung |
-| `u` | ab hier üben |
-| `?` | alle Tasten |
-| `s` | Einstellungen (Brettfarbe, Sprache der Eröffnungsnamen) |
-| `Esc` | Dialog schließen |
-| `q` | Ende |
+| `↑` `↓` | choose a move, position or node |
+| `Enter`, `→` | play the move |
+| `←` | one move back |
+| `Home` | start position |
+| `Tab` | switch between the panels |
+| `/` | search |
+| `v` | compare with a second book |
+| `l` | gaps against a PGN |
+| `i` | statistics |
+| `w` | versions: where `new` scores strikingly (PGN) |
+| `p` | check |
+| `c` | write a cleaned copy |
+| `e` | export the tree from the shown position |
+| `g` | the engine rates the moves of the position |
+| `u` | practise from here |
+| `?` | all keys |
+| `s` | settings (board colour, language) |
+| `Esc` | close a dialog |
+| `q` | quit |
 
-Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
+On a Mac without a `Home` key: `Fn` + `←`.
 
-**Suchen:** FEN, ECO-Code (`C65`), Zugfolge (`1.e4 e5 2.Sf3` oder `e4 e5 Nf3`) oder Teile des deutschen oder englischen Namens (`spanische berliner`, `ruy berlin`). In der Ergebnisliste springt `Enter` zur Stellung. „in Datei“ heißt: Zur Stellung gibt es Züge (bei EPD: die Stellung steht in der Datei).
+**Search:** FEN, ECO code (`C65`), line of moves (`e4 e5 Nf3` or `1.e4 e5 2.Sf3`) or parts of the English or German name (`ruy berlin`, `spanische berliner`). In the result list `Enter` jumps to the position. “in file” means that there are moves for the position (EPD: the position is in the file).
 
-**Eröffnungsnamen** sind deutsch. Englisch: in den Einstellungen (`s`) oder mit `--names en`. Eigennamen und Bezeichnungen ohne gebräuchliche deutsche Form bleiben, wie sie sind.
+**Language:** English is the default. German: in the settings (`s`, saved) or with `--lang de` for one run. Piece letters and opening names follow the language; `--names de|en` changes the names only.
 
-**EPD:** Die Liste steht über dem Baum. Der Baum wächst nur, wenn die Zwischenstellungen in der Datei stehen.
+**EPD:** The list is above the tree. The tree only grows where the positions in between are in the file.
 
-**Einstellungen** liegen in `~/.config/bkx/config.json`.
+**Settings** are kept in `~/.config/bkx/config.json`.
 
-**Vergleich:** Ein Unterschied ist ein Zug, den nur ein Buch hat, oder ein Anteil, der um mindestens 10 Punkte abweicht. Danach zeigt die Zugtabelle die Spalte „B %“.
+**Compare:** A difference is a move only one book has, or a share that differs by at least 10 points. The move table then has the column “B %”.
 
-**Lücken:** Züge aus den Partien (mindestens 5, `--min-games`), die das Buch nicht hat. „Buch endet“: Dort hat es gar keinen Zug.
+**Gaps:** moves from the games (at least 5, `--min-games`) that the book lacks. “book ends”: it has no move there at all.
 
-**Eigene Startstellung:** Beginnen Partien nicht in der Grundstellung (etwa aus SPRT-Läufen), werten Lücken und Statistik sie ab ihrer Startstellung aus. Ein Hinweis nennt ihre Zahl.
+**Own start position:** Games that do not begin in the initial position (for example from SPRT runs) are walked from their own start position for gaps and statistics. A note gives their number.
 
-**Versionen (`--versus`, `w`):** `bkx games.pgn --versus` zeigt die Stellungen, aus denen `new` höchstens 25 % oder mindestens 75 % der Punkte holte; `Enter` springt hin. Andere Namen: `--versus NAME`. Bei zwei Partien je Stellung ist viel Zufall dabei; mehrere Läufe in einer Datei machen es aussagekräftiger.
+**Versions (`--versus`, `w`):** `bkx games.pgn --versus` shows the positions from which `new` took at most 25 % or at least 75 % of the points; `Enter` jumps there. Other names: `--versus NAME`. With two games per position there is a lot of chance in it; several runs in one file say more.
 
-**Buch gegen Buch (BenchLab):** `bkx alt.bin --sprt neu.bin --engine pfad/zu/sice` prüft beide Bücher und zeigt den SPRT-Befehl; `--start` führt ihn aus. Liegt BenchLab nicht in `~/benchlab`: `--benchlab ORDNER`. Er braucht `fastchess` (siehe BenchLab).
+**Book against book (BenchLab):** `bkx old.bin --sprt new.bin --engine path/to/sice` checks both books and shows the SPRT command; `--start` runs it. If BenchLab is not in `~/benchlab`: `--benchlab FOLDER`. It needs `fastchess` (see BenchLab).
 
-**Prüfen und Säubern:** `.bin`: Sortierung, doppelte Einträge, Gewicht 0. EPD: doppelt, gespiegelt, beendet, illegal, einseitig. PGN wird nur geprüft. Unter den Befunden stehen die **Zugumstellungen** (Stellungen, die über verschiedene Zugfolgen erreicht werden); sie sind kein Fehler.
+**Check and clean:** `.bin`: sorting, duplicate entries, weight 0. EPD: duplicate, mirrored, finished, illegal, lopsided. PGN is only checked. Below the findings are the **transpositions** (positions reached by different move orders); they are no fault.
 
-**Engine:** `--engine PFAD`, sonst `sice` im Suchpfad. `?` markiert Züge, die mindestens 0,50 schlechter als der beste bewerten. Bei kurzer Bedenkzeit schwanken die Werte; mit `--movetime 1` oder mehr sind sie ruhiger.
+**Engine:** `--engine PATH`, else `sice` on the search path. `?` marks moves rated at least 0.50 worse than the best. With little thinking time the values jump; `--movetime 1` or more is steadier.
 
-**Üben:** Du gibst Züge ein (`Sf3`, `Nf3` oder `g1f3`), das Buch antwortet. Leere Eingabe zeigt die Buchzüge.
+**Practise:** You type moves (`Nf3`, `Sf3` or `g1f3`), the book answers. An empty input shows the book moves.
 
-**Anpassen (`--tune`):** ändert nur Gewichte nach den Ergebnissen der Partien. Fehlende Stellungen kommen nicht dazu. Ob das Buch dadurch stärker spielt, muss ein SPRT-Match zeigen.
+**Tune (`--tune`):** changes weights only, by the results of the games. Missing positions are not added. Whether the book then plays stronger has to be shown by an SPRT match.
 
-**Grafisch:** `bkx buch.bin --gui` zeigt das Buch im Browser mit Feldkoordinaten am Brett, anklickbaren Zügen und Suche (Ende mit Strg+C). Ist der Port 8000 schon belegt, mit `--port` einen anderen wählen. Prüfen, Engine und Üben gibt es nur in der Terminal-Oberfläche.
+**Graphical:** `bkx book.bin --gui` shows the book in the browser with board coordinates, clickable moves and search (stop with Ctrl+C). If port 8000 is taken, choose another one with `--port`. Check, engine and practice are only in the terminal interface.
 
-**Grafisch vergleichen:** `bkx a.bin --gui --compare b.bin` zeigt beide Anteile, Pfeile in zwei Farben (orange A, grün B) und unter „Unterschiede“ die Liste; ein Klick springt zur Stellung. Bei großen Büchern dauert die Liste einige Sekunden.
+**Graphical compare:** `bkx a.bin --gui --compare b.bin` shows both shares, arrows in two colours (orange A, green B) and the list under “Differences”; a click jumps to the position. With large books the list takes a few seconds.
 
-**Ohne Python:** `build/bkx DATEI` ist die eigenständige Datei mit allen Funktionen (gebaut mit `tools/build_app.sh`). Der erste Start dauert einige Sekunden.
+**Without Python:** `build/bkx FILE` is the single file with all functions (built with `tools/build_app.sh`). The first start takes a few seconds.
 
-**CTG, ABK, OBK:** brauchen jja (`cargo install jja`). Liegt es nicht im Suchpfad, in `~/.config/bkx/config.json` `"jja": "/pfad/zu/jja"` eintragen. Zu `.ctg` gehören die Dateien `.cto` und `.ctb` daneben. Anteile und Gewichte sind die, die jja beim Umwandeln errechnet. Bei CTG entsprechen sie nicht der Partienzahl und enthalten auch Züge, die das Buch mit `?!` bewertet.
+**CTG, ABK, OBK:** need jja (`cargo install jja`). If it is not on the search path, put `"jja": "/path/to/jja"` into `~/.config/bkx/config.json`. A `.ctg` comes with the files `.cto` and `.ctb` next to it. Shares and weights are those jja computes. For CTG they do not match the number of games and include moves the book marks with `?!`.

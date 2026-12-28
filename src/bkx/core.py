@@ -18,7 +18,8 @@ import chess
 import chess.pgn
 import chess.polyglot
 
-from . import names
+from . import i18n, names
+from .i18n import tr
 
 THEMES = {  # light square, dark square, last move
     "blau": ("#7d98ad", "#4f6b83", "#8a7a2e"),
@@ -27,8 +28,7 @@ THEMES = {  # light square, dark square, last move
     "grau": ("#909090", "#646464", "#3f74a8"),
 }
 DEFAULT_THEME = "blau"
-NAME_LANGUAGES = {"de": "Deutsch", "en": "Englisch"}
-DEFAULT_NAMES = "de"
+THEME_ALIASES = {"blue": "blau", "wood": "holz", "green": "gruen", "gray": "grau"}
 _GERMAN = str.maketrans("QRBN", "DTLS")
 _ENGLISH = str.maketrans("DTLS", "QRBN")
 
@@ -58,23 +58,25 @@ def key(board: chess.Board) -> str:
 START_KEY = key(chess.Board())
 
 
-def german_san(board: chess.Board, move: chess.Move) -> str:
-    return board.san(move).translate(_GERMAN)
+def san(board: chess.Board, move: chess.Move) -> str:
+    """SAN with the piece letters of the current language."""
+    text = board.san(move)
+    return text.translate(_GERMAN) if i18n.language() == "de" else text
 
 
 def line_text(moves, start: chess.Board | None = None) -> str:
-    """Numbered move list with German piece letters. Accepts moves or UCI."""
+    """Numbered move list. Accepts moves or UCI."""
     board = (start or chess.Board()).copy()
     parts = []
     for i, move in enumerate(moves):
         if isinstance(move, str):
             move = chess.Move.from_uci(move)
-        san = german_san(board, move)
+        text = san(board, move)
         if board.turn == chess.WHITE:
-            san = f"{board.fullmove_number}.{san}"
+            text = f"{board.fullmove_number}.{text}"
         elif i == 0:
-            san = f"{board.fullmove_number}…{san}"
-        parts.append(san)
+            text = f"{board.fullmove_number}…{text}"
+        parts.append(text)
         board.push(move)
     return " ".join(parts)
 
@@ -102,10 +104,10 @@ def parse_start(text: str) -> chess.Board:
         try:
             return parse_position(text)
         except ValueError as error:
-            raise BookError(f"Ungültige FEN: {text}") from error
+            raise BookError(tr("Invalid FEN: {text}", text=text)) from error
     moves = parse_line(text)
     if moves is None:
-        raise BookError(f"Keine gültige Zugfolge: {text}")
+        raise BookError(tr("Not a valid line of moves: {text}", text=text))
     board = chess.Board()
     for move in moves:
         board.push(move)
@@ -225,7 +227,7 @@ class PolyglotSource(Source):
         self.data_path = data_path or path  # differs for converted books
         size = self.data_path.stat().st_size
         if size % 16:
-            raise BookError(f"{path.name} ist keine Polyglot-Datei (Größe kein Vielfaches von 16).")
+            raise BookError(tr("{name} is not a Polyglot file (size is not a multiple of 16).", name=path.name))
         self.entries = size // 16
         self.reader = chess.polyglot.open_reader(self.data_path)
 
@@ -237,7 +239,7 @@ class PolyglotSource(Source):
                 for e in sorted(found, key=lambda e: -e.weight)]
 
     def summary(self):
-        return f"{self.entries} Einträge"
+        return tr("{n} entries", n=self.entries)
 
 
 class PgnSource(Source):
@@ -337,7 +339,7 @@ class PgnSource(Source):
                 for m, s in sorted(found.items(), key=lambda item: -item[1][0])]
 
     def summary(self):
-        return f"{self.games} Partien"
+        return tr("{n} games", n=self.games)
 
 
 class EpdSource(Source):
@@ -373,8 +375,8 @@ class EpdSource(Source):
         return key(board) in self.keys
 
     def summary(self):
-        text = f"{len(self.positions)} Stellungen"
-        return f"{text}, {self.skipped} Zeilen übersprungen" if self.skipped else text
+        text = tr("{n} positions", n=len(self.positions))
+        return f"{text}, {tr('{n} lines skipped', n=self.skipped)}" if self.skipped else text
 
 
 def parse_position(text: str) -> chess.Board:
@@ -396,18 +398,18 @@ def _converted(path: Path) -> PolyglotSource:
     """CTG, ABK and OBK books, turned into Polyglot by jja (SPEC 15)."""
     jja = load_setting("jja") or shutil.which("jja")
     if not jja:
-        raise BookError(f"Für {path.suffix.lower()}-Bücher braucht es jja (cargo install jja).")
+        raise BookError(tr("{suffix} books need jja (cargo install jja).", suffix=path.suffix.lower()))
     folder = tempfile.TemporaryDirectory(prefix="bkx-")
     target = Path(folder.name) / "book.bin"
     try:
         run = subprocess.run([jja, "edit", str(path.resolve()), "-o", str(target)],
                              capture_output=True, text=True, errors="replace", timeout=900)
     except (OSError, subprocess.TimeoutExpired) as error:
-        raise BookError(f"jja lässt sich nicht ausführen: {error}") from error
+        raise BookError(tr("Cannot run jja: {error}", error=error)) from error
     if run.returncode or not target.is_file():
-        raise BookError(f"jja kann {path.name} nicht lesen.")
+        raise BookError(tr("jja cannot read {name}.", name=path.name))
     source = PolyglotSource(path, target)
-    source.kind = f"{path.suffix[1:].upper()} über jja"
+    source.kind = f"{path.suffix[1:].upper()} via jja"
     source.folder = folder  # removed together with the source
     return source
 
@@ -415,7 +417,7 @@ def _converted(path: Path) -> PolyglotSource:
 def open_source(path, max_ply: int = 40, progress=None) -> Source:
     path = Path(path)
     if not path.is_file():
-        raise BookError(f"Datei nicht gefunden: {path}")
+        raise BookError(tr("File not found: {path}", path=path))
     suffix = path.suffix.lower()
     try:
         if suffix == ".bin":
@@ -427,8 +429,8 @@ def open_source(path, max_ply: int = 40, progress=None) -> Source:
         if suffix in CONVERTED:
             return _converted(path)
     except OSError as error:
-        raise BookError(f"{path.name} lässt sich nicht lesen: {error}") from error
-    raise BookError(f"Unbekannte Endung bei {path.name}: erwartet .bin, .pgn, .epd, .ctg, .abk oder .obk.")
+        raise BookError(tr("Cannot read {name}: {error}", name=path.name, error=error)) from error
+    raise BookError(tr("Unknown file type of {name}: expected .bin, .pgn, .epd, .ctg, .abk or .obk.", name=path.name))
 
 
 # --- opening names -----------------------------------------------------------
@@ -443,18 +445,21 @@ class Opening:
     german: str = ""
 
 
+_language_for_this_run: str | None = None
 _names_for_this_run: str | None = None
 
 
-def use_names(language: str | None) -> None:
-    """Overrides the saved language of the opening names, for this run."""
-    global _names_for_this_run
-    _names_for_this_run = language
+def use_language(language: str | None, names: str | None = None) -> None:
+    """Sets the language for this run; None means the saved one, else English.
+    names overrides the language of the opening names only."""
+    global _language_for_this_run, _names_for_this_run
+    _language_for_this_run, _names_for_this_run = language, names
+    i18n.set_language(language or load_setting("language") or i18n.DEFAULT)
 
 
 def load_names() -> str:
-    language = _names_for_this_run or load_setting("names")
-    return language if language in NAME_LANGUAGES else DEFAULT_NAMES
+    """The language of the opening names."""
+    return _names_for_this_run if _names_for_this_run in i18n.LANGUAGES else i18n.language()
 
 
 class Openings:

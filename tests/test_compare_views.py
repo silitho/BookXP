@@ -28,8 +28,8 @@ def test_transpositions(tmp_path):
     lines = {analysis.line_to(b) for b in (found[0].board, *found[0].others)}
     assert lines == {"1.d4 e6 2.c4", "1.c4 e6 2.d4"}
     report = tools.check_report(book)
-    assert "0 Befunde" in report.title and "1 Stellungen mit Zugumstellungen" in report.title
-    assert [r[0] for r in report.rows] == ["Zugumstellung"] and " = " in report.rows[0][2]
+    assert "0 findings" in report.title and "1 positions with transpositions" in report.title
+    assert [r[0] for r in report.rows] == ["transposition"] and " = " in report.rows[0][2]
     assert report.boards[0].epd() == after("d4", "e6", "c4").epd()
     assert tools.check(book) == []  # not a fault
 

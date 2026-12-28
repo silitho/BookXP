@@ -62,7 +62,7 @@ def test_versus(tmp_path):
     v = analysis.versus(versus_file(tmp_path))
     assert [(o.games, o.score) for o in v.openings] == [(2, 0), (2, 75)]
     assert v.openings[0].board.epd() == chess.Board(ELSEWHERE).epd()
-    assert v.openings[1].label == "Sizilianische Verteidigung"
+    assert v.openings[1].label == "Sicilian Defense"
     assert (v.total.wins, v.total.draws, v.total.losses) == (2, 1, 3)
 
 
@@ -82,7 +82,7 @@ def test_versus_needs_pgn(book):
 def test_cli_versus(tmp_path, capsys):
     path = versus_file(tmp_path).path
     assert cli.main([str(path), "--versus", "--print"]) == 0
-    assert "Sizilianische Verteidigung" in capsys.readouterr().out
+    assert "Sicilian Defense" in capsys.readouterr().out
 
 
 @pytest.fixture()

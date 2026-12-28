@@ -8,7 +8,8 @@ BookXP (Book Explorer) zeigt Schach-Eröffnungsbücher im Terminal an. BookXP ä
 - `bkx DATEI` öffnet die Datei; `bookx` ist ein zweiter Name für denselben Befehl.
 - Die Endung bestimmt das Format: `.bin` (Polyglot), `.pgn`, `.epd` (Groß- und Kleinschreibung egal).
 - Fehlende Datei, unbekannte Endung oder kaputte `.bin` (Größe kein Vielfaches von 16 Byte): Fehlermeldung in einem Satz, Rückgabewert 2.
-- `--theme blau|holz|gruen|grau` wählt die Brettfarbe für diesen Lauf.
+- `--theme blue|wood|green|gray` wählt die Brettfarbe für diesen Lauf; die deutschen Namen `blau|holz|gruen|grau` gelten weiter.
+- `--lang en|de` wählt die Sprache für diesen Lauf (Abschnitt 18).
 - `--ply N` begrenzt die Tiefe beim Lesen von PGN (Halbzüge, Standard 40).
 - `--web` zeigt dieselbe Oberfläche über textual-serve im Browser, nur auf 127.0.0.1.
 
@@ -25,8 +26,8 @@ Jede Quelle liefert zu einer Stellung eine Liste von Buchzügen.
 ## 3. Eröffnungsnamen
 
 - Datensatz: lichess-org/chess-openings (CC0), Namen englisch.
-- Angezeigt werden die Namen auf Deutsch (Standard) oder Englisch: Einstellung `names` (`de`, `en`), in der Oberfläche unter `s`, für einen Lauf `--names de|en`. Das gilt auch für `--gui`, `--window`, Suche, Statistik und die Namensspalte bei EPD.
-- Die deutschen Namen entstehen aus den englischen: bekannte Eröffnungen aus einer Tabelle („Spanische Partie“, „Sizilianische Verteidigung“, „Abgelehntes Damengambit“), sonst nach der Art der Linie („Najdorf-Variante“, „Marshall-Angriff“, „Abtauschvariante“). Züge im Namen haben deutsche Figurenbuchstaben. Eigennamen und Bezeichnungen ohne gebräuchliche deutsche Form bleiben.
+- Die Namen folgen der Sprache (Abschnitt 18), Standard also Englisch. `--names de|en` setzt für einen Lauf nur die Sprache der Namen. Das gilt auch für `--gui`, `--window`, Suche, Statistik und die Namensspalte bei EPD.
+- Die deutschen Namen entstehen aus den englischen: bekannte Eröffnungen aus einer Tabelle („Spanische Partie“, „Sizilianische Verteidigung“, „Abgelehntes Damengambit“), sonst nach der Art der Linie („Najdorf-Variante“, „Marshall-Angriff“, „Abtauschvariante“). Züge in deutschen Namen haben deutsche Figurenbuchstaben. Eigennamen und Bezeichnungen ohne gebräuchliche deutsche Form bleiben.
 - Name einer Stellung = Eintrag für genau diese Stellung; gibt es keinen, gilt der letzte benannte Name entlang der gespielten Züge.
 
 ## 4. Suche
@@ -44,14 +45,14 @@ Jeder Treffer zeigt ECO, Name, Züge und ob die Stellung in der Datei vorkommt (
 
 - Bereiche: Brett mit Name und Zugfolge; Baum (bei EPD zusätzlich die Stellungsliste); Tabelle der Züge. Unter 100 Spalten Breite untereinander.
 - Bei EPD steht der Cursor zu Beginn in der Stellungsliste; das Brett zeigt die markierte Stellung, `Enter` wechselt zu den Zügen.
-- Züge werden mit deutschen Figurenbuchstaben angezeigt.
+- Züge werden mit den Figurenbuchstaben der Sprache angezeigt (englisch K Q R B N, deutsch K D T L S).
 - Tasten: `↑↓` Auswahl, `Enter` oder `→` Zug ausführen, `←` zurück, `Pos1` Grundstellung, `/` Suchen, `s` Einstellungen, `q` Ende.
 - Brett: Unicode-Figuren, Weiß weiß und Schwarz schwarz gefärbt; letzter Zug markiert; Feldkoordinaten links (8 bis 1) und unten (a bis h).
 
 ## 6. Einstellungen
 
 - Brettfarbe: Blau (Standard), Holz, Grün, Grau.
-- Sprache der Eröffnungsnamen: Deutsch (Standard) oder Englisch.
+- Sprache: Englisch (Standard) oder Deutsch (Abschnitt 18).
 - Gespeichert in `~/.config/bkx/config.json` (oder dem Pfad in `BKX_CONFIG`). Eine fehlende oder kaputte Datei ergibt die Standardwerte.
 
 | Farbe | hell | dunkel | letzter Zug |
@@ -177,3 +178,11 @@ Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die da
 - BookXP gibt den Befehl für `sprt/sprt.py` von BenchLab aus: dieselbe Engine auf beiden Seiten, `new` mit NEU.bin, `base` mit ALT.bin (UCI-Optionen `OwnBook` und `MainBookFile`, wie bei SiCE). Einzige Startstellung ist die Grundstellung; sie steht in `NEU-start.epd` neben NEU.bin.
 - Mit `--start` wird der Befehl ausgeführt. BenchLab legt den Lauf im aktuellen Ordner an.
 - BenchLab wird gesucht: `--benchlab`, sonst die Einstellung `benchlab`, sonst `~/benchlab`.
+
+## 18. Sprache
+
+- BookXP gibt es auf Englisch (Standard) und Deutsch. Das gilt für Hilfe und Meldungen der Kommandozeile, die Terminal-Oberfläche (auch Tastenzeile und Dialoge), `--web`, `--gui`, `--window`, Ergebnislisten, Figurenbuchstaben und Eröffnungsnamen.
+- Wahl: `--lang en|de` für einen Lauf, sonst die Einstellung `language`, sonst Englisch. Die Systemsprache spielt keine Rolle.
+- In der Oberfläche wechselt `s` die Sprache sofort und speichert sie.
+- Eingaben (Suche, Üben, `--from`) nehmen immer beide Sprachen an.
+- Unverändert bleiben die Wörter der argparse-Fehlermeldungen und der Befehlspalette von Textual (englisch).

@@ -22,7 +22,7 @@ def books(tmp_path):
 
 def test_compare(books):
     r = analysis.compare(*books)
-    got = {(core.line_text(d.board.move_stack), core.german_san(d.board, d.move)): (d.a, d.b) for d in r.differences}
+    got = {(core.line_text(d.board.move_stack), core.san(d.board, d.move)): (d.a, d.b) for d in r.differences}
     assert got[("", "d4")] == (20, None)
     assert got[("", "c4")] == (None, 25)
     assert got[("1.e4", "c5")] == (50, 100)
@@ -47,10 +47,10 @@ def test_gaps(books, tmp_path):
     (tmp_path / "g.pgn").write_text(PGN)
     games = core.open_source(tmp_path / "g.pgn")
     r = analysis.gaps(books[0], games)
-    got = [(core.line_text(g.board.move_stack), core.german_san(g.board, g.move), g.games, g.book_ends) for g in r.gaps]
-    assert got == [("1.e4", "e6", 6, False), ("1.e4 c5", "Sf3", 5, True)]
+    got = [(core.line_text(g.board.move_stack), core.san(g.board, g.move), g.games, g.book_ends) for g in r.gaps]
+    assert got == [("1.e4", "e6", 6, False), ("1.e4 c5", "Nf3", 5, True)]
     assert ("", "b3", 2, False) in [
-        (core.line_text(g.board.move_stack), core.german_san(g.board, g.move), g.games, g.book_ends)
+        (core.line_text(g.board.move_stack), core.san(g.board, g.move), g.games, g.book_ends)
         for g in analysis.gaps(books[0], games, min_games=1).gaps]
 
 
@@ -58,17 +58,17 @@ def test_stats(books):
     s = analysis.stats(books[0])
     assert (s.positions, s.moves, s.depth) == (3, 5, 2)
     assert round(s.average, 2) == 1.67
-    assert s.families["Königsbauernspiel"] == 1 and s.families["Damenbauernspiel"] == 1
+    assert s.families["King's Pawn Game"] == 1 and s.families["Queen's Pawn Game"] == 1
 
 
 def test_stats_epd(tmp_path):
     (tmp_path / "a.epd").write_text(f"{after('e4', 'c5').epd()}\n{after('e4', 'c5', 'Nf3').epd()}\n")
     s = analysis.stats(core.open_source(tmp_path / "a.epd"))
-    assert s.positions == 2 and s.families == {"Sizilianische Verteidigung": 2}
+    assert s.positions == 2 and s.families == {"Sicilian Defense": 2}
 
 
 @pytest.mark.parametrize("args,expect", [
-    (["--stats"], "Stellungen"), (["--compare", "b.bin"], "1.e4"), (["--gaps", "g.pgn"], "e6")])
+    (["--stats"], "positions"), (["--compare", "b.bin"], "1.e4"), (["--gaps", "g.pgn"], "e6")])
 def test_cli_print(books, tmp_path, capsys, args, expect):
     (tmp_path / "g.pgn").write_text(PGN)
     args = [str(tmp_path / x) if "." in x else x for x in args]
@@ -92,18 +92,18 @@ def test_note_for_games_with_own_start(books, tmp_path, monkeypatch):
         games = core.open_source(path)
         for report in (analysis.stats_report(games), analysis.gaps_report(books[0], games)):
             first, note = report.title.split("\n")
-            assert "Hinweis" not in first
-            assert "3 von 21 Partien" in note and "Grundstellung" in note
+            assert "Note" not in first
+            assert "3 of 21 games" in note and "initial position" in note
 
 
 def test_no_note_without_own_start(books, tmp_path):
     (tmp_path / "g.pgn").write_text(PGN)
     games = core.open_source(tmp_path / "g.pgn")
     for report in (analysis.stats_report(games), analysis.gaps_report(books[0], games), analysis.stats_report(books[0])):
-        assert "Hinweis" not in report.title and "\n" not in report.title
+        assert "Note" not in report.title and "\n" not in report.title
 
 
 def test_note_is_printed(books, tmp_path, capsys):
     path = own_start_pgn(tmp_path / "own.pgn")
     assert cli.main([str(path), "--stats", "--print"]) == 0
-    assert "3 von 21 Partien" in capsys.readouterr().out
+    assert "3 of 21 games" in capsys.readouterr().out

@@ -10,10 +10,14 @@ import chess.pgn
 import chess.polyglot
 
 from . import analysis, core
+from .i18n import tr
 
 MAX_WEIGHT = 65535
 VALUES = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
 ENTRY = struct.Struct(">QHHI")
+# kinds of findings; the English words are also their ids
+KINDS = ("unreadable", "illegal", "duplicate", "mirrored", "finished", "lopsided",
+         "not sorted", "weight 0", "illegal move", "no result")
 
 
 @dataclass
@@ -39,21 +43,21 @@ def _epd_lines(path: Path):
             try:
                 board = core.parse_position(line)
             except ValueError:
-                yield number, line, None, ["unlesbar"]
+                yield number, line, None, ["unreadable"]
                 continue
             found = []
             k = core.key(board)
             if not board.is_valid():
                 found.append("illegal")
             elif k in seen:
-                found.append("doppelt")
+                found.append("duplicate")
             else:
                 if core.key(board.mirror()) in seen:
-                    found.append("gespiegelt")
+                    found.append("mirrored")
                 if board.is_checkmate() or board.is_stalemate() or board.is_insufficient_material():
-                    found.append("beendet")
+                    found.append("finished")
                 elif abs(material(board)) >= 3:
-                    found.append("einseitig")
+                    found.append("lopsided")
             seen.add(k)
             yield number, line, board, found
 
@@ -72,11 +76,11 @@ def check(source: core.Source) -> list[Finding]:
         seen, previous = set(), 0
         for number, (key, move, weight, _) in enumerate(_bin_entries(source.data_path), 1):
             if key < previous:
-                findings.append(Finding("nicht sortiert", number))
+                findings.append(Finding("not sorted", number))
             if (key, move) in seen:
-                findings.append(Finding("doppelt", number))
+                findings.append(Finding("duplicate", number))
             if not weight:
-                findings.append(Finding("Gewicht 0", number))
+                findings.append(Finding("weight 0", number))
             seen.add((key, move))
             previous = key
     else:
@@ -86,35 +90,35 @@ def check(source: core.Source) -> list[Finding]:
             while (game := chess.pgn.read_game(handle)) is not None:
                 number += 1
                 if game.errors:
-                    findings.append(Finding("regelwidrig", number))
+                    findings.append(Finding("illegal move", number))
                     continue
                 line = (game.headers.get("FEN"), tuple(game.mainline_moves()))
                 if line in seen:
-                    findings.append(Finding("doppelt", number))
+                    findings.append(Finding("duplicate", number))
                 seen.add(line)
                 if game.headers.get("Result", "*") == "*":
-                    findings.append(Finding("ohne Ergebnis", number))
+                    findings.append(Finding("no result", number))
     return findings
 
 
 def check_report(source: core.Source) -> analysis.Report:
     findings = check(source)
-    unit = {"EPD": "Zeile", "PGN": "Partie"}.get(source.kind, "Eintrag")
-    rows = [[f.kind, str(f.where), f.board.epd() if f.board else ""] for f in findings]
+    unit = tr({"EPD": "Line", "PGN": "Game"}.get(source.kind, "Entry"))
+    rows = [[tr(f.kind), str(f.where), f.board.epd() if f.board else ""] for f in findings]
     counts: dict[str, int] = {}
     for f in findings:
         counts[f.kind] = counts.get(f.kind, 0) + 1
-    detail = ", ".join(f"{n} {kind}" for kind, n in counts.items())
-    title = f"{len(findings)} Befunde" + (f": {detail}" if detail else "")
+    detail = ", ".join(f"{n} {tr(kind)}" for kind, n in counts.items())
+    title = tr("{n} findings", n=len(findings)) + (f": {detail}" if detail else "")
     boards = [f.board for f in findings]
     # not faults, so listed after them
     found, truncated = analysis.transpositions(source)
-    title += f"; {len(found)} Stellungen mit Zugumstellungen" + analysis._cut(truncated)
+    title += "; " + tr("{n} positions with transpositions", n=len(found)) + analysis._cut(truncated)
     for t in found:
         lines = [analysis.line_to(board) for board in (t.board, *t.others)]
-        rows.append(["Zugumstellung", "", " = ".join(lines)])
+        rows.append([tr("transposition"), "", " = ".join(lines)])
         boards.append(t.board)
-    return analysis.Report(title, ["Befund", unit, "Stellung"], rows, boards)
+    return analysis.Report(title, [tr("Finding"), unit, tr("Position")], rows, boards)
 
 
 # --- writing -----------------------------------------------------------------
@@ -122,9 +126,9 @@ def check_report(source: core.Source) -> analysis.Report:
 def _new_file(path) -> Path:
     path = Path(path)
     if path.exists():
-        raise core.BookError(f"Die Datei gibt es schon: {path}")
+        raise core.BookError(tr("The file already exists: {path}", path=path))
     if not path.parent.is_dir():
-        raise core.BookError(f"Den Ordner gibt es nicht: {path.parent}")
+        raise core.BookError(tr("No such folder: {path}", path=path.parent))
     return path
 
 
@@ -155,20 +159,20 @@ def _sum_entries(paths) -> dict[tuple[int, int], int]:
 def clean(source: core.Source, target) -> str:
     target = _new_file(target)
     if isinstance(source, core.EpdSource):
-        drop = {"doppelt", "beendet", "illegal", "unlesbar"}
+        drop = {"duplicate", "finished", "illegal", "unreadable"}
         keep = [line.rstrip("\r\n") for _, line, _, kinds in _epd_lines(source.path) if not drop & set(kinds)]
         target.write_text("".join(line + "\n" for line in keep), encoding="utf-8")
-        return f"{len(keep)} Stellungen geschrieben"
+        return tr("{n} positions written", n=len(keep))
     if isinstance(source, core.PolyglotSource):
-        return f"{_write_bin(target, _sum_entries([source.data_path]))} Einträge geschrieben"
-    raise core.BookError("PGN-Dateien werden nicht gesäubert.")
+        return tr("{n} entries written", n=_write_bin(target, _sum_entries([source.data_path])))
+    raise core.BookError(tr("PGN files are not cleaned."))
 
 
 def merge(a: core.Source, b: core.Source, target) -> str:
     target = _new_file(target)
     if not all(isinstance(s, core.PolyglotSource) for s in (a, b)) or target.suffix.lower() != ".bin":
-        raise core.BookError("Zusammenführen geht nur mit zwei .bin-Büchern in eine .bin-Datei.")
-    return f"{_write_bin(target, _sum_entries([a.data_path, b.data_path]))} Einträge geschrieben"
+        raise core.BookError(tr("Merging needs two .bin books and a .bin file to write."))
+    return tr("{n} entries written", n=_write_bin(target, _sum_entries([a.data_path, b.data_path])))
 
 
 # --- export ------------------------------------------------------------------
@@ -201,7 +205,7 @@ def export(source: core.Source, target, start: chess.Board | None = None,
     target = _new_file(target)
     suffix = target.suffix.lower()
     if suffix not in (".bin", ".pgn", ".epd"):
-        raise core.BookError("Export geht nach .bin, .pgn oder .epd.")
+        raise core.BookError(tr("Export writes .bin, .pgn or .epd."))
     start = (start or chess.Board()).copy(stack=False)
     walk = analysis.Walk([_Filtered(source, min_share)], depth + 1, starts=[start])
     visited = []
@@ -209,14 +213,14 @@ def export(source: core.Source, target, start: chess.Board | None = None,
         visited.append((board, moves if len(board.move_stack) < depth else []))
     if suffix == ".epd":
         target.write_text("".join(board.epd() + "\n" for board, _ in visited), encoding="utf-8")
-        message = f"{len(visited)} Stellungen geschrieben"
+        message = tr("{n} positions written", n=len(visited))
     elif suffix == ".bin":
         weights = {}
         for board, moves in visited:
             key = chess.polyglot.zobrist_hash(board)
             for move, weight in _weights(source, board, moves):
                 weights[key, raw_move(board, move)] = weight
-        message = f"{_write_bin(target, weights)} Einträge geschrieben"
+        message = tr("{n} entries written", n=_write_bin(target, weights))
     else:
         game = chess.pgn.Game()
         game.setup(start)
@@ -230,9 +234,9 @@ def export(source: core.Source, target, start: chess.Board | None = None,
                 after.push(found.move)
                 nodes.setdefault(core.key(after), child)
         target.write_text(str(game) + "\n", encoding="utf-8")
-        message = f"{len(visited)} Stellungen geschrieben"
+        message = tr("{n} positions written", n=len(visited))
     if walk.truncated:
-        message += " (bei der Stellungsgrenze abgebrochen)"
+        message += tr(" (stopped at the position limit)")
     return message
 
 
@@ -242,9 +246,9 @@ def tune(book: core.Source, games: core.Source, target) -> str:
     """Reweights book moves by how they scored; adds no moves (SPEC 13)."""
     target = _new_file(target)
     if not isinstance(book, core.PolyglotSource) or target.suffix.lower() != ".bin":
-        raise core.BookError("Anpassen geht nur von einem .bin-Buch in eine .bin-Datei.")
+        raise core.BookError(tr("Tuning goes from a .bin book to a .bin file."))
     if not isinstance(games, core.PgnSource):
-        raise core.BookError("Zum Anpassen braucht es eine PGN-Datei.")
+        raise core.BookError(tr("Tuning needs a PGN file."))
     weights = _sum_entries([book.data_path])
     changed = 0
     walk = analysis.Walk([book], depth=games.max_ply)
@@ -269,4 +273,4 @@ def tune(book: core.Source, games: core.Source, target) -> str:
             if top > MAX_WEIGHT and weight:
                 weight = max(1, weight * MAX_WEIGHT // top)
             weights[key, raw_move(board, move)] = weight
-    return f"{changed} Gewichte angepasst, {_write_bin(target, weights)} Einträge geschrieben"
+    return tr("{changed} weights adjusted, {n} entries written", changed=changed, n=_write_bin(target, weights))

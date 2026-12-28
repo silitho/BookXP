@@ -1,4 +1,4 @@
-"""SPEC 3 and 4: German and English opening names."""
+"""SPEC 3 and 4: English and German opening names."""
 import chess
 import pytest
 from textual.widgets import OptionList
@@ -26,18 +26,16 @@ def test_moves_in_names_have_german_letters():
     assert not any("mit Nf3" in n for n in names)
 
 
-def test_default_setting_and_override():
+def test_names_follow_the_language():
     board = after("e4", "e5", "Nf3", "Nc6", "Bb5")
-    assert core.Openings.load().name(board) == ("C60", "Spanische Partie")
-    core.save_setting("names", "en")
     assert core.Openings.load().name(board) == ("C60", "Ruy Lopez")
-    core.use_names("de")
+    core.save_setting("language", "de")
+    core.use_language(None)
     assert core.Openings.load().name(board) == ("C60", "Spanische Partie")
-
-
-def test_broken_setting_gives_german():
-    core.save_setting("names", "fr")
-    assert core.load_names() == "de"
+    core.use_language("en")
+    assert core.Openings.load().name(board) == ("C60", "Ruy Lopez")
+    core.use_language("en", names="de")
+    assert core.Openings.load().name(board) == ("C60", "Spanische Partie")
 
 
 @pytest.fixture()
@@ -53,22 +51,8 @@ def test_search_in_both_languages(book, language, query):
 
 
 def test_option_names(book, capsys):
-    assert cli.main([str(book.path), "--stats", "--print", "--names", "en"]) == 0
-    assert "King's Pawn Game" in capsys.readouterr().out
+    assert cli.main([str(book.path), "--stats", "--print", "--names", "de"]) == 0
+    out = capsys.readouterr().out
+    assert "Königsbauernspiel" in out and "positions with moves" in out
     assert cli.main([str(book.path), "--stats", "--print"]) == 0
-    assert "Königsbauernspiel" in capsys.readouterr().out
-
-
-def test_setting_in_interface(book):
-    app = BkxApp(book)
-
-    async def script(pilot):
-        await pilot.press("s")
-        options = app.screen.query_one(OptionList)
-        options.highlighted = options.get_option_index("names:en")
-        await pilot.press("enter")
-        await pilot.pause()
-        assert core.load_setting("names") == "en"
-        assert analysis.stats_report(book).rows[0][0] == "King's Pawn Game"
-
-    run(app, script)
+    assert "King's Pawn Game" in capsys.readouterr().out

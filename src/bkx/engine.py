@@ -9,6 +9,7 @@ import chess
 import chess.engine
 
 from . import analysis, core
+from .i18n import tr
 
 WEAK = 50  # centipawns below the best result
 
@@ -17,7 +18,7 @@ def command(path: str | None) -> list[str]:
     """The engine to start: the given path, the setting or sice on the search path."""
     chosen = path or core.load_setting("engine") or shutil.which("sice")
     if not chosen:
-        raise core.BookError("Keine Engine gefunden. Mit --engine PFAD angeben.")
+        raise core.BookError(tr("No engine found. Give one with --engine PATH."))
     return [chosen]
 
 
@@ -39,7 +40,7 @@ class Engine:
         try:
             self.engine = chess.engine.SimpleEngine.popen_uci(cmd)
         except (OSError, chess.engine.EngineError) as error:
-            raise core.BookError(f"Engine startet nicht: {error}") from error
+            raise core.BookError(tr("The engine does not start: {error}", error=error)) from error
 
     def __enter__(self):
         return self
@@ -59,7 +60,7 @@ class Engine:
             scores = {move: self._score(board, [move]) for move in moves}
             best = max([self._score(board), *scores.values()], key=_centipawns) if moves else None
         except chess.engine.EngineError as error:
-            raise core.BookError(f"Engine-Fehler: {error}") from error
+            raise core.BookError(tr("Engine error: {error}", error=error)) from error
         return {m: Rating(s, _centipawns(best) - _centipawns(s) >= WEAK) for m, s in scores.items()}
 
 
@@ -81,11 +82,11 @@ def eval_report(source: core.Source, cmd, movetime=0.5, positions=100, progress=
             ratings = engine.evaluate(board, [m.move for m in moves])
             for move, rating in ratings.items():
                 if rating.weak:
-                    rows.append([core.line_text(board.move_stack) or "Start",
-                                 core.german_san(board, move), rating.text])
+                    rows.append([core.line_text(board.move_stack) or tr("Start"),
+                                 core.san(board, move), rating.text])
                     boards.append(board)
-    title = f"{len(rows)} schwache Züge in {seen} Stellungen"
-    return analysis.Report(title, ["Nach", "Zug", "Bewertung"], rows, boards)
+    title = tr("{n} weak moves in {positions} positions", n=len(rows), positions=seen)
+    return analysis.Report(title, [tr("After"), tr("Move"), tr("Rating")], rows, boards)
 
 
 RIGHT, NOT_IN_BOOK, UNREADABLE = "right", "not in book", "unreadable"
@@ -107,7 +108,7 @@ class Drill:
 
     def expected(self) -> list[str]:
         self.missed = True  # looking it up does not count as knowing it
-        return [core.german_san(self.board, m.move) for m in self.source.moves(self.board)]
+        return [core.san(self.board, m.move) for m in self.source.moves(self.board)]
 
     def _read(self, text: str) -> chess.Move | None:
         for candidate in (text, text.translate(core._ENGLISH)):
@@ -135,6 +136,6 @@ class Drill:
         if answers:
             weights = [max(m.weight or m.games, 1) for m in answers]
             answer = self.rng.choices(answers, weights)[0].move
-            self.reply = core.german_san(self.board, answer)
+            self.reply = core.san(self.board, answer)
             self.board.push(answer)
         return RIGHT

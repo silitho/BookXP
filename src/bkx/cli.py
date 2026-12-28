@@ -6,50 +6,65 @@ import os
 import shlex
 import sys
 
-from . import __version__, analysis, core, engine, match, tools, web
+from . import __version__, analysis, core, engine, i18n, match, tools, web
+from .i18n import tr
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="bkx", description="Eröffnungsbücher im Terminal ansehen.")
-    parser.add_argument("file", help="Buch oder Stellungen: .bin, .pgn, .epd (mit jja: .ctg, .abk, .obk)")
-    parser.add_argument("--theme", choices=core.THEMES, help="Brettfarbe für diesen Lauf")
-    parser.add_argument("--names", choices=core.NAME_LANGUAGES, help="Sprache der Eröffnungsnamen für diesen Lauf")
-    parser.add_argument("--ply", type=int, default=40, help="Tiefe beim Lesen von PGN (Standard 40)")
-    parser.add_argument("--compare", metavar="BUCH", help="mit einem zweiten Buch vergleichen")
-    parser.add_argument("--gaps", metavar="PGN", help="Lücken gegenüber Partien suchen")
-    parser.add_argument("--stats", action="store_true", help="Statistik")
-    parser.add_argument("--depth", type=int, default=analysis.DEPTH, help="Tiefe der Auswertung in Halbzügen")
-    parser.add_argument("--min-games", type=int, help="Mindestzahl Partien für eine Lücke (5) oder --versus (2)")
+    # the language comes first: the help and the messages depend on it
+    early = argparse.ArgumentParser(add_help=False)
+    early.add_argument("--lang", nargs="?")
+    early.add_argument("--names", nargs="?")
+    first = early.parse_known_args(argv)[0]
+    core.use_language(first.lang if first.lang in i18n.LANGUAGES else None, first.names)
+
+    parser = argparse.ArgumentParser(prog="bkx", description=tr("Browse chess opening books in the terminal."),
+                                     add_help=False)
+    parser._positionals.title = tr("positional arguments")
+    parser._optionals.title = tr("options")
+    parser.add_argument("-h", "--help", action="help", help=tr("show this help and exit"))
+    parser.add_argument("file", metavar=tr("file"),
+                        help=tr("book or positions: .bin, .pgn, .epd (with jja: .ctg, .abk, .obk)"))
+    parser.add_argument("--lang", choices=i18n.LANGUAGES, help=tr("language for this run (default: saved setting, else English)"))
+    parser.add_argument("--names", choices=i18n.LANGUAGES, help=tr("language of the opening names only, for this run"))
+    parser.add_argument("--theme", type=lambda name: core.THEME_ALIASES.get(name, name), choices=core.THEMES,
+                        metavar="{%s}" % ",".join(core.THEME_ALIASES), help=tr("board colour for this run"))
+    parser.add_argument("--ply", type=int, default=40, help=tr("depth when reading PGN (default 40)"))
+    parser.add_argument("--compare", metavar=tr("BOOK"), help=tr("compare with a second book"))
+    parser.add_argument("--gaps", metavar="PGN", help=tr("find gaps against games"))
+    parser.add_argument("--stats", action="store_true", help=tr("statistics"))
+    parser.add_argument("--depth", type=int, default=analysis.DEPTH, help=tr("depth of the evaluation in plies"))
+    parser.add_argument("--min-games", type=int, help=tr("smallest number of games for a gap (5) or --versus (2)"))
     parser.add_argument("--versus", nargs="?", const="new", metavar="NAME",
-                        help="Eröffnungen, bei denen diese Engine (Standard: new) auffällig abschneidet")
-    parser.add_argument("--sprt", metavar="NEU.bin", help="SPRT in BenchLab: NEU.bin gegen das geöffnete Buch")
-    parser.add_argument("--benchlab", metavar="ORDNER", help="Ordner von BenchLab (sonst Einstellung, ~/benchlab)")
-    parser.add_argument("--start", action="store_true", dest="run_sprt", help="den SPRT auch starten")
-    parser.add_argument("--check", action="store_true", help="auf Fehler prüfen")
-    parser.add_argument("--clean", metavar="NEU", help="gesäuberte Kopie schreiben")
-    parser.add_argument("--export", metavar="NEU", help="Baum als .bin, .pgn oder .epd schreiben")
-    parser.add_argument("--from", metavar="ZÜGE|FEN", dest="start_from", help="Export ab dieser Stellung")
-    parser.add_argument("--min-share", type=float, default=0, help="Züge unter diesem Anteil (%%) nicht exportieren")
-    parser.add_argument("--merge", metavar="BUCH", help="zweites .bin-Buch für --export dazurechnen")
-    parser.add_argument("--engine", metavar="PFAD", help="UCI-Engine zum Bewerten")
-    parser.add_argument("--movetime", type=float, default=0.5, help="Bedenkzeit je Zug in Sekunden")
-    parser.add_argument("--eval", action="store_true", dest="evaluate", help="schwache Buchzüge suchen")
-    parser.add_argument("--positions", type=int, default=100, help="Stellungen für --eval")
-    parser.add_argument("--tune", metavar="PGN", help="Gewichte nach Partien anpassen, mit --export")
-    parser.add_argument("--print", action="store_true", dest="plain", help="als Text ausgeben")
-    parser.add_argument("--web", action="store_true", help="im Browser zeigen (textual-serve)")
-    parser.add_argument("--gui", action="store_true", help="grafische Ansicht im Browser")
-    parser.add_argument("--window", action="store_true", help="grafische Ansicht im eigenen Fenster")
-    parser.add_argument("--port", type=int, default=8000, help="Port für --web und --gui")
-    parser.add_argument("--version", action="version", version=f"BookXP {__version__}")
+                        help=tr("openings where this engine (default: new) scores strikingly"))
+    parser.add_argument("--sprt", metavar=tr("NEW.bin"), help=tr("SPRT in BenchLab: NEW.bin against the opened book"))
+    parser.add_argument("--benchlab", metavar=tr("FOLDER"), help=tr("folder of BenchLab (else setting, ~/benchlab)"))
+    parser.add_argument("--start", action="store_true", dest="run_sprt", help=tr("also start the SPRT"))
+    parser.add_argument("--check", action="store_true", help=tr("check for faults"))
+    parser.add_argument("--clean", metavar=tr("NEW"), help=tr("write a cleaned copy"))
+    parser.add_argument("--export", metavar=tr("NEW"), help=tr("write the tree as .bin, .pgn or .epd"))
+    parser.add_argument("--from", metavar=tr("MOVES|FEN"), dest="start_from", help=tr("export from this position"))
+    parser.add_argument("--min-share", type=float, default=0, help=tr("do not export moves below this share (%%)"))
+    parser.add_argument("--merge", metavar=tr("BOOK"), help=tr("second .bin book to add for --export"))
+    parser.add_argument("--engine", metavar=tr("PATH"), help=tr("UCI engine for rating"))
+    parser.add_argument("--movetime", type=float, default=0.5, help=tr("seconds per move for the engine"))
+    parser.add_argument("--eval", action="store_true", dest="evaluate", help=tr("find weak book moves"))
+    parser.add_argument("--positions", type=int, default=100, help=tr("positions for --eval"))
+    parser.add_argument("--tune", metavar="PGN", help=tr("adjust weights from games, with --export"))
+    parser.add_argument("--print", action="store_true", dest="plain", help=tr("print as text"))
+    parser.add_argument("--web", action="store_true", help=tr("show in the browser (textual-serve)"))
+    parser.add_argument("--gui", action="store_true", help=tr("graphical view in the browser"))
+    parser.add_argument("--window", action="store_true", help=tr("graphical view in its own window"))
+    parser.add_argument("--port", type=int, default=8000, help=tr("port for --web and --gui"))
+    parser.add_argument("--version", action="version", version=f"BookXP {__version__}",
+                        help=tr("show the version and exit"))
     args = parser.parse_args(argv)
     if args.plain and not (args.compare or args.gaps or args.stats or args.check or args.evaluate or args.versus):
-        parser.error("--print braucht --compare, --gaps, --stats, --versus, --check oder --eval")
+        parser.error(tr("--print needs --compare, --gaps, --stats, --versus, --check or --eval"))
     if (args.run_sprt or args.benchlab) and not args.sprt:
-        parser.error("--start und --benchlab brauchen --sprt")
+        parser.error(tr("--start and --benchlab need --sprt"))
     if (args.merge or args.tune) and not args.export:
-        parser.error("--merge und --tune brauchen --export")
-    core.use_names(args.names)
+        parser.error(tr("--merge and --tune need --export"))
     try:
         if args.web:
             return serve(args, argv if argv is not None else sys.argv[1:])
@@ -112,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def progress(games: int) -> None:
     if sys.stderr.isatty():
-        print(f"\r{games} Partien gelesen …", end="", file=sys.stderr, flush=True)
+        print("\r" + tr("{n} games read …", n=games), end="", file=sys.stderr, flush=True)
 
 
 def serve(args, argv) -> int:
@@ -121,7 +136,7 @@ def serve(args, argv) -> int:
     try:
         from textual_serve.server import Server
     except ImportError:
-        print('bkx: für --web fehlt textual-serve: pip install "bkx[web]"', file=sys.stderr)
+        print("bkx: " + tr('--web needs textual-serve: pip install "bkx[web]"'), file=sys.stderr)
         return 2
     rest, skip = [], False
     for arg in argv:  # pass everything on except the web options
