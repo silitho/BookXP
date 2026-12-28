@@ -122,3 +122,13 @@ def test_port_in_use(tmp_path, capsys, monkeypatch, option, address):
         assert cli.main([str(book), option, "--port", str(port)]) == 2
     error = capsys.readouterr().err
     assert str(port) in error and error.count("\n") == 1
+
+
+def test_web_tree(server):
+    """SPEC 16: the tree and its line in the help; a node reads its moves from the book."""
+    page = get(server + "/")
+    assert 'id="tree"' in page
+    info = json.loads(get(server + "/api/info"))
+    assert "Tree" in info["text"] and any(line.startswith("Tree:") for line in info["help"])
+    below = json.loads(get(server + "/api/position?moves=e2e4"))
+    assert below["fen"].split()[1::4] == ["b", "1"]

@@ -8,7 +8,7 @@ Im Kopf steht neben dem Namen die Version. Webseite: <https://silitho.github.io/
 | `↑` `↓` | Zug, Stellung oder Knoten wählen |
 | `Enter`, `→` | Zug ausführen |
 | `←` | einen Zug zurück |
-| `Pos1` | Grundstellung |
+| `Pos1` | Grundstellung, der Baum klappt zu |
 | `Tab` | zwischen den Bereichen wechseln |
 | `f` | Brett drehen (Sicht von Schwarz) |
 | `/` | Suchen |
@@ -27,6 +27,10 @@ Im Kopf steht neben dem Namen die Version. Webseite: <https://silitho.github.io/
 | `q` | Ende |
 
 Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
+
+**Bildfiguren:** In iTerm2, Ghostty und kitty sind die Figuren Bilder (Python ab 3.12, in `build/bkx` immer). Apples Terminal kann keine Bilder zeigen und zeichnet sie aus Zeichen.
+
+**Brettgröße:** Das Brett wächst mit dem Fenster. Für große gezeichnete Figuren das Fenster vergrößern (oder die Schrift verkleinern, `Cmd` + `-`); ab etwa 160 × 50 Zeichen sind sie am größten.
 
 **Suchen:** FEN, ECO-Code (`C65`), Zugfolge (`1.e4 e5 2.Sf3` oder `e4 e5 Nf3`) oder Teile des deutschen oder englischen Namens (`spanische berliner`, `ruy berlin`). In der Ergebnisliste springt `Enter` zur Stellung. „in Datei“ heißt: Zur Stellung gibt es Züge (bei EPD: die Stellung steht in der Datei).
 
@@ -54,7 +58,7 @@ Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
 **Anpassen (`--tune`):** ändert nur Gewichte nach den Ergebnissen der Partien. Fehlende Stellungen kommen nicht dazu. Ob das Buch dadurch stärker spielt, muss ein SPRT-Match zeigen.
 
-**Grafisch:** `bkx buch.bin --gui` zeigt das Buch im Browser mit Feldkoordinaten am Brett, anklickbaren Zügen und Suche (Ende mit Strg+C). „Keine Verbindung zu BookXP“ heißt, dass es beendet wurde: neu starten und die Seite neu laden. Ist der Port 8000 schon belegt, mit `--port` einen anderen wählen. Der Knopf `EN`/`DE` wechselt und speichert die Sprache. „Hilfe“ (Taste `?`) erklärt die Seite. Der Farbknopf wechselt die Brettfarbe (Tastatur: `Enter`, `↑` `↓`, `Esc`). „Brett drehen“ zeigt die Stellung aus Sicht von Schwarz. „Engine“ bewertet die Züge der angezeigten Stellung nacheinander (`--engine`; 0,2 s je Zug, anders mit `--movetime`); „Üben“ blendet die Buchzüge aus und lässt die Linie spielen, „Üben beenden“ führt zurück. Prüfen gibt es nur in der Terminal-Oberfläche.
+**Grafisch:** `bkx buch.bin --gui` zeigt das Buch im Browser mit Feldkoordinaten am Brett, anklickbaren Zügen und Suche (Ende mit Strg+C). Neben dem Brett steht der Baum: `▸` klappt die Buchzüge unter einem Zug auf, ein Klick auf einen Zug zeigt die Stellung. „Grundstellung“ klappt auch den Baum zu. „Keine Verbindung zu BookXP“ heißt, dass es beendet wurde: neu starten und die Seite neu laden. Ist der Port 8000 schon belegt, mit `--port` einen anderen wählen. Der Knopf `EN`/`DE` wechselt und speichert die Sprache. „Hilfe“ (Taste `?`) erklärt die Seite. Der Farbknopf wechselt die Brettfarbe (Tastatur: `Enter`, `↑` `↓`, `Esc`). „Brett drehen“ zeigt die Stellung aus Sicht von Schwarz. „Engine“ bewertet die Züge der angezeigten Stellung nacheinander (`--engine`; 0,2 s je Zug, anders mit `--movetime`); „Üben“ blendet die Buchzüge aus und lässt die Linie spielen, „Üben beenden“ führt zurück. Prüfen gibt es nur in der Terminal-Oberfläche.
 
 **Grafisch vergleichen:** `bkx a.bin --gui --compare b.bin` zeigt beide Anteile, Pfeile in zwei Farben (orange A, grün B) und unter „Unterschiede“ die Liste; ein Klick springt zur Stellung. Bei großen Büchern dauert die Liste einige Sekunden.
 

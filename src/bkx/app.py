@@ -11,14 +11,14 @@ from textual.app import App, ComposeResult
 from textual.app import SystemCommand
 from textual.binding import Binding
 from textual.command import CommandList, CommandPalette
-from textual.containers import Container, Vertical, VerticalScroll
+from textual.containers import Container, Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.theme import ThemeProvider
 from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, Tree
 from textual.widgets.option_list import Option
 
 from . import __version__
-from . import analysis, core, engine, i18n, tools
+from . import analysis, core, engine, i18n, pictures, tools
 from .i18n import tr
 
 THEME_NAMES = {"blau": "Blue", "holz": "Wood", "gruen": "Green", "grau": "Gray"}
@@ -27,28 +27,127 @@ GLYPHS = {chess.PAWN: "♟", chess.KNIGHT: "♞", chess.BISHOP: "♝",
           chess.ROOK: "♜", chess.QUEEN: "♛", chess.KING: "♚"}
 
 
-def board_text(board: chess.Board, theme: str, tall: bool, flipped: bool = False) -> Text:
+# larger boards draw the pieces in half blocks: two pixel rows per line
+ART = {
+    3: {
+        chess.PAWN: ".......|..###..|..###..|...#...|..###..|.#####.",
+        chess.KNIGHT: "..##...|.####..|##.##..|...##..|..###..|.#####.",
+        chess.BISHOP: "...#...|..#.#..|..###..|...#...|..###..|.#####.",
+        chess.ROOK: ".#.#.#.|.#####.|..###..|..###..|..###..|.#####.",
+        chess.QUEEN: "#..#..#|##.#.##|.#####.|.#####.|..###..|.#####.",
+        chess.KING: "...#...|.#####.|...#...|.#####.|..###..|.#####.",
+    },
+    4: {
+        chess.PAWN: ".........|.........|...###...|..#####..|...###...|....#....|..#####..|.#######.",
+        chess.KNIGHT: "...#.....|..####...|.##.###..|#######..|##..###..|...###...|..#####..|.#######.",
+        chess.BISHOP: "....#....|...##....|..##.##..|..#.###..|...###...|....#....|..#####..|.#######.",
+        chess.ROOK: ".##.#.##.|.#######.|..#####..|..#####..|..#####..|..#####..|.#######.|.#######.",
+        chess.QUEEN: ".#..#..#.|#.#.#.#.#|##.###.##|.#######.|.#######.|..#####..|..#####..|.#######.",
+        chess.KING: "....#....|..#####..|....#....|.##.#.##.|#########|#########|.#######.|.#######.",
+    },
+    5: {
+        chess.PAWN: "...........|...........|....###....|...#####...|...#####...|....###....|....###....|...#####...|..#######..|.#########.",
+        chess.KNIGHT: "....#.#....|...#####...|..##.####..|.#########.|###..#####.|##..#####..|...#####...|...#####...|..#######..|.#########.",
+        chess.BISHOP: ".....#.....|....###....|...##.##...|..##.####..|..#.#####..|...#####...|....###....|.....#.....|..#######..|.#########.",
+        chess.ROOK: ".##.###.##.|.##.###.##.|.#########.|..#######..|...#####...|...#####...|...#####...|..#######..|.#########.|.#########.",
+        chess.QUEEN: ".....#.....|.#..###..#.|###..#..###|.#..###..#.|.##.###.##.|.#########.|..#######..|...#####...|..#######..|.#########.",
+        chess.KING: ".....#.....|....###....|.....#.....|.###.#.###.|#####.#####|###########|.#########.|..#######..|..#######..|.#########.",
+    },
+}
+
+
+def square_cells(size: int) -> tuple[int, int]:
+    """Columns and lines of a square. Sizes: 0 and 1 use one glyph, 2 to 4 are drawn."""
+    height = size + 1
+    return (3 if height == 1 else 2 * height + 1), height
+
+
+def board_size(columns: int, lines: int) -> int:
+    """The largest drawn board that fits into this room, else the glyph boards' 1 or 0."""
+    for size in (4, 3, 2):
+        width, height = square_cells(size)
+        if 8 * width + 2 <= columns and 8 * height + 1 <= lines:
+            return size
+    return 1 if columns >= 42 and lines >= 17 else 0
+
+
+def board_text(board: chess.Board, theme: str, size: int, flipped: bool = False) -> Text:
     light, dark, last = core.THEMES[theme]
     marked = {board.peek().from_square, board.peek().to_square} if board.move_stack else set()
-    width, height = (5, 2) if tall else (3, 1)
+    width, height = square_cells(size)
+    drawn = ART.get(height)
+    label = height // 2 if drawn else height - 1
     text = Text(no_wrap=True)
     files = range(7, -1, -1) if flipped else range(8)
     for rank in range(8) if flipped else range(7, -1, -1):
         for row in range(height):
-            text.append(f"{rank + 1} " if row == height - 1 else "  ", "dim")
+            text.append(f"{rank + 1} " if row == label else "  ", "dim")
             for file in files:
                 square = chess.square(file, rank)
                 back = last if square in marked else (light if (file + rank) % 2 else dark)
                 piece = board.piece_at(square)
-                style, glyph = f"on {back}", " "
-                if piece and row == height - 1:
-                    glyph = GLYPHS[piece.piece_type]
-                    style = f"bold {'#ffffff' if piece.color else '#0b0b0b'} on {back}"
-                side = " " * (width // 2)
-                text.append(side + glyph + side, style)
+                color = piece and ("#ffffff" if piece.color else "#0b0b0b")
+                style, cells = f"on {back}", " " * width
+                if piece and drawn:
+                    picture = drawn[piece.piece_type].split("|")
+                    cells = "".join(" ▀▄█"[(top == "#") + 2 * (low == "#")]
+                                    for top, low in zip(picture[2 * row], picture[2 * row + 1]))
+                    style = f"{color} on {back}"
+                elif piece and row == height - 1:
+                    cells = GLYPHS[piece.piece_type].center(width)
+                    style = f"bold {color} on {back}"
+                text.append(cells, style)
             text.append("\n")
     text.append("  " + "".join("abcdefgh"[f].center(width) for f in files), "dim")
     return text
+
+
+class PictureBoard(Vertical):
+    """The board as a picture, with the coordinates as text around it."""
+
+    DEFAULT_CSS = """
+    PictureBoard { height: auto; }
+    PictureBoard Horizontal { height: auto; }
+    PictureBoard .ranks { width: 2; color: $text-muted; }
+    PictureBoard .files { color: $text-muted; }
+    """
+
+    def __init__(self, image_class, cell: tuple[int, int], **kwargs):
+        super().__init__(**kwargs)
+        self.image_class, self.cell = image_class, cell
+        self.drawn = None
+
+    def compose(self) -> ComposeResult:
+        with Horizontal():
+            yield Static(classes="ranks")
+            yield self.image_class()
+        yield Static(classes="files")
+
+    def room(self, columns: int, lines: int) -> tuple[int, int]:
+        """Columns and lines of the largest square board that fits (without labels)."""
+        width, height = self.cell
+        per_square = max(2, min((lines - 1) // 8, (columns - 2) * width // height // 8))
+        return round(8 * per_square * height / width), 8 * per_square
+
+    def show(self, board: chess.Board, theme: str, flipped: bool, columns: int, lines: int) -> int:
+        """Draws the board and returns its width including the rank labels."""
+        cols, rows = self.room(columns, lines)
+        state = (board.fen(), tuple(board.move_stack[-1:]), theme, flipped, cols, rows)
+        if state != self.drawn:  # sending the same picture again would only flicker
+            self.drawn = state
+            image = self.query_one(self.image_class)
+            image.styles.width, image.styles.height = cols, rows
+            image.image = pictures.board_image(board, theme, flipped, rows * self.cell[1])
+            ranks = range(1, 9) if flipped else range(8, 0, -1)
+            half = rows // 16
+            self.query_one(".ranks", Static).update(
+                "\n".join(str(rank) if line == half else "" for rank in ranks for line in range(rows // 8)))
+            files = "hgfedcba" if flipped else "abcdefgh"
+            text = [" "] * (cols + 2)
+            for number, name in enumerate(files):
+                text[2 + int((number + 0.5) * cols / 8)] = name
+            self.query_one(".files", Static).update("".join(text))
+        return cols + 2
 
 
 def bar(percent: float, width: int = 16) -> Text:
@@ -206,7 +305,7 @@ class DrillScreen(Dialog):
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog"):
-            yield Static(id="drillboard")
+            yield self.app.board_widget("drillboard")
             yield Static(id="feedback")
             yield Input(placeholder=tr("Your move, then Enter (empty: show the book moves)"))
 
@@ -214,8 +313,10 @@ class DrillScreen(Dialog):
         self.draw(tr("Your move."))
 
     def draw(self, message: str) -> None:
-        tall = self.app.size.height >= 32
-        self.query_one("#drillboard", Static).update(board_text(self.drill.board, self.board_theme, tall, self.flipped))
+        width, height = self.app.size
+        # the dialog takes 90 by 80 percent; below the board: feedback and input
+        self.app.paint(self.query_one("#drillboard"), self.drill.board, self.board_theme, self.flipped,
+                       width * 9 // 10 - 4, height * 8 // 10 - 8)
         if self.drill.done:
             message += "  " + tr("End of the book: {right} of {asked} at the first try.",
                                  right=self.drill.first_try, asked=self.drill.asked)
@@ -315,7 +416,7 @@ class BkxApp(App):
 
     def __init__(self, source: core.Source, theme_name: str | None = None,
                  other: core.Source | None = None, report: analysis.Report | None = None,
-                 engine_command: list[str] | None = None, movetime: float = 0.5):
+                 engine_command: list[str] | None = None, movetime: float = 0.5, images=None):
         super().__init__()
         localize(self)
         self.source = source
@@ -329,6 +430,7 @@ class BkxApp(App):
         self.opening = ""
         self.ratings: dict = {}
         self.flipped = False  # True: seen from Black
+        self.images = images  # pictures.load(): None draws the figures with characters
 
     # --- layout ----------------------------------------------------------
 
@@ -336,7 +438,7 @@ class BkxApp(App):
         yield Header()
         with Container(id="main"):
             with Vertical(id="left", classes="panel"):
-                yield Static(id="board")
+                yield self.board_widget("board")
                 yield Static(id="info")
             with Vertical(id="middle", classes="panel"):
                 if self.is_epd:
@@ -345,6 +447,17 @@ class BkxApp(App):
             with Vertical(id="right", classes="panel"):
                 yield DataTable(id="moves", cursor_type="row", cursor_foreground_priority="renderable")
         yield Footer()
+
+    def board_widget(self, id: str):
+        return PictureBoard(*self.images, id=id) if self.images else Static(id=id)
+
+    def paint(self, widget, board: chess.Board, theme: str, flipped: bool, columns: int, lines: int) -> int:
+        """Draws into a board widget that has columns x lines of room; returns the width used."""
+        if self.images:
+            return widget.show(board, theme, flipped, columns, lines)
+        size = board_size(columns, lines)
+        widget.update(board_text(board, theme, size, flipped))
+        return 8 * square_cells(size)[0] + 2
 
     @property
     def is_epd(self) -> bool:
@@ -428,8 +541,11 @@ class BkxApp(App):
     # --- drawing ---------------------------------------------------------
 
     def draw_board(self) -> None:
-        tall = self.size.height >= 28 and self.size.width >= 100
-        self.query_one("#board", Static).update(board_text(self.board, self.board_theme, tall, self.flipped))
+        wide = self.size.width >= 100
+        # beside the board: tree and moves (56) and the frame (4); below it: the info lines
+        width = self.paint(self.query_one("#board"), self.board, self.board_theme, self.flipped,
+                           self.size.width - (60 if wide else 6), self.size.height - 8)
+        self.query_one("#left").styles.width = max(46, width + 4) if wide else "1fr"
 
     def refresh_position(self, keep_ratings: bool = False) -> None:
         if self.ratings and not keep_ratings:
@@ -562,7 +678,11 @@ class BkxApp(App):
             self.show(board)
 
     def action_start(self) -> None:
+        tree = self.query_one("#tree", Tree)  # the tree starts over too
+        tree.root.collapse_all()
+        tree.root.expand()
         self.show(chess.Board())
+        self.call_after_refresh(tree.move_cursor, tree.root)
 
     def action_flip(self) -> None:
         self.flipped = not self.flipped

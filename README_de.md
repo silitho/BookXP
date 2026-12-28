@@ -27,9 +27,11 @@ Der Kern (`bkx.core`) lässt sich ohne Oberfläche importieren.
 
 Die Versionsnummer steht im Kopf neben dem Namen und wird mit `bkx --version` ausgegeben.
 
+In der Terminal-Oberfläche wächst das Brett mit dem Fenster: Große Fenster bekommen gezeichnete Figuren (am größten ab etwa 160 × 50 Zeichen). iTerm2, Ghostty und kitty zeigen die Figuren als Bilder.
+
 ## Grafische Ansicht
 
-`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren und Feldkoordinaten; „Brett drehen“ (in der Terminal-Oberfläche Taste `f`) zeigt es aus Sicht von Schwarz. Knöpfe wählen Sprache (`EN`, `DE`) und Brettfarbe; „Hilfe“ (oder `?`, auch im Terminal) erklärt die Bedienung. Die Seite meldet, wenn sie BookXP nicht erreicht. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`). Auch dort bewertet eine Engine die Züge („Engine“, mit `--engine pfad/zu/sice`) und lassen sich Linien üben („Üben“).
+`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren, Feldkoordinaten und aufklappbarem Baum der Buchzüge; „Brett drehen“ (in der Terminal-Oberfläche Taste `f`) zeigt es aus Sicht von Schwarz. Knöpfe wählen Sprache (`EN`, `DE`) und Brettfarbe; „Hilfe“ (oder `?`, auch im Terminal) erklärt die Bedienung. Die Seite meldet, wenn sie BookXP nicht erreicht. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`). Auch dort bewertet eine Engine die Züge („Engine“, mit `--engine pfad/zu/sice`) und lassen sich Linien üben („Üben“).
 
 ## CTG, ABK, OBK
 

@@ -19,6 +19,7 @@ PAGE = Path(__file__).parent / "data" / "web.html"
 # the help of the page, one line each
 HELP = (
     'Click a move in the table to play it. Arrows on the board show the book moves; the wider, the more often.',
+    'Tree: ▸ opens the book moves below a move; a click on a move jumps there.',
     'Start position, Back: go to the beginning or one move back.',
     "Flip board: see the position from Black's side.",
     'Search: FEN, ECO code, line of moves or opening name. Click a hit to jump there.',
@@ -28,7 +29,7 @@ HELP = (
     'Differences: with two books (--compare), the moves in which they differ.',
     'Without a mouse: Tab and Shift+Tab move, Enter chooses, Space switches the arrows, Esc closes, ? opens this help.',
 )
-PAGE_TEXT = HELP + ("Differences", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board", "Help", "Close", "No connection to BookXP. Is it still running? Then reload the page.",
+PAGE_TEXT = HELP + ("Differences", "Tree", "Arrows", "Start position", "Back", "Board colour", "Board with the shown position", "Flip board", "Help", "Close", "No connection to BookXP. Is it still running? Then reload the page.",
              "Search: FEN, ECO, moves or name, then Enter", "Search", "missing", "Move", "Games", "Weight",
              "No moves.", "Comparing …", "After", "{n} differences; positions only in A: {a}, only in B: {b}",
              " (stopped at the position limit)", "Name", "Moves", "in file", "yes", "no", "No hits.",

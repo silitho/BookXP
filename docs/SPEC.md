@@ -46,9 +46,11 @@ Jeder Treffer zeigt ECO, Name, Züge und ob die Stellung in der Datei vorkommt (
 - Bereiche: Brett mit Name und Zugfolge; Baum (bei EPD zusätzlich die Stellungsliste); Tabelle der Züge. Unter 100 Spalten Breite untereinander.
 - Bei EPD steht der Cursor zu Beginn in der Stellungsliste; das Brett zeigt die markierte Stellung, `Enter` wechselt zu den Zügen.
 - Züge werden mit den Figurenbuchstaben der Sprache angezeigt (englisch K Q R B N, deutsch K D T L S).
-- Tasten: `↑↓` Auswahl, `Enter` oder `→` Zug ausführen, `←` zurück, `Pos1` Grundstellung, `f` Brett drehen, `/` Suchen, `s` Einstellungen, `q` Ende.
+- Tasten: `↑↓` Auswahl, `Enter` oder `→` Zug ausführen, `←` zurück, `Pos1` Grundstellung (klappt auch den Baum bis auf die ersten Züge zu), `f` Brett drehen, `/` Suchen, `s` Einstellungen, `q` Ende.
 - **Hilfe** (`?`): steht als erste Taste in der Tastenzeile („Hilfe“), auch bei 80 Spalten sichtbar. Sie zeigt alle Tasten samt `f`, `?` und `Ctrl+P`; passt sie nicht auf den Schirm, lässt sie sich mit `↑` `↓` rollen. `Esc` schließt.
-- Brett: Unicode-Figuren, Weiß weiß und Schwarz schwarz gefärbt; letzter Zug markiert; Feldkoordinaten links (8 bis 1) und unten (a bis h).
+- Brett: Figuren (siehe Brettgröße), Weiß weiß und Schwarz schwarz gefärbt; letzter Zug markiert; Feldkoordinaten links (8 bis 1) und unten (a bis h).
+- **Brettgröße:** Das Brett (auch beim Üben) nimmt die größte Stufe, die ins Fenster passt, und wird beim Ändern der Fenstergröße neu gezeichnet. Ein Feld ist 11×5, 9×4 oder 7×3 Zeichen groß, mit aus Blockzeichen gezeichneten Figuren; in kleinen Fenstern 5×2 oder 3×1 mit den Unicode-Figuren.
+- **Bildfiguren:** In iTerm2, Ghostty und kitty ist das Brett (auch beim Üben) ein Bild mit den Figuren der grafischen Ansicht, so groß, wie es ins Fenster passt; die Koordinaten stehen als Text daneben. In allen anderen Terminals, auch in Apples Terminal, unter `--web` und vor Python 3.12, bleiben die Zeichenfiguren.
 - **Brett drehen** (`f`): zeigt das Brett aus Sicht von Schwarz und wieder zurück. Dann ist h1 oben links, die Koordinaten laufen links von 1 bis 8 und unten von h bis a; Figuren und letzter Zug drehen mit. Das Üben zeigt das Brett in der gerade gewählten Richtung. Die Richtung wird nicht gespeichert.
 
 ## 6. Einstellungen
@@ -166,6 +168,7 @@ Nach den Befunden listet das Prüfen die **Zugumstellungen**: Stellungen, die da
 ## 16. Grafische Ansicht
 
 - `--gui` startet einen kleinen Webserver auf 127.0.0.1 (`--port`, Standard 8000) und zeigt: Brett mit gezeichneten Figuren und Feldkoordinaten (links 8 bis 1, unten a bis h), Eröffnungsname, Zugfolge, Tabelle der Buchzüge (anklickbar), zurück, Anfang, Suche, Brettfarbe.
+- **Baum:** Zwischen Brett und Zugtabelle steht der aufklappbare Baum der Buchzüge ab der Grundstellung, wie in der Terminal-Oberfläche (Zugnummer, Zug, Anteil; bei EPD ohne Anteil; bei `--compare` die Züge von A). `▸` klappt die Züge darunter auf, sie werden erst dann aus dem Buch gelesen, `▾` klappt zu; ein Klick auf den Zug zeigt die Stellung. Der Baum folgt dem Brett: Der Weg zur angezeigten Stellung ist aufgeklappt und der Zug markiert, soweit die Stellung über Buchzüge ab der Grundstellung erreicht wurde. Aufgeklapptes bleibt beim Sprachwechsel erhalten. „Grundstellung“ klappt den Baum bis auf die ersten Züge zu und rollt ihn nach oben. Baum und Zugtabelle teilen sich den Platz neben dem Brett etwa gleich. Beim Üben ist der Baum ausgeblendet. Unter schmalen Fenstern stehen die Bereiche untereinander.
 - Die Brettfarbe wählt eine Schaltfläche, so hoch und gestaltet wie „Zurück“, mit kleinem Farbquadrat, Farbname und `▾`. Sie öffnet eine Liste der Farben und ist ganz per Tastatur bedienbar: `Enter` oder Leertaste öffnet, `↑` `↓` wählen, `Enter` übernimmt, `Esc` schließt ohne Änderung.
 - Die Schaltfläche „Hilfe“ (auch Taste `?`, außer beim Tippen in ein Feld) zeigt in der gewählten Sprache, wie die Seite bedient wird, mit Maus und Tastatur. `Esc` oder „Schließen“ schließt sie.
 - Die Sprache wählt eine Schaltfläche wie die der Brettfarbe, mit den Kurzbezeichnungen `EN` und `DE`. Die Seite wechselt sofort (Texte, Figurenbuchstaben, Eröffnungsnamen), ohne die Stellung zu verlieren, und die Wahl wird wie in den Einstellungen gespeichert (Abschnitt 6). Standard bleibt Englisch. Beim Üben ist die Schaltfläche ausgeblendet.

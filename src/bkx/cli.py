@@ -141,9 +141,10 @@ def run(args: argparse.Namespace, argv: list[str] | None) -> int:
         except BrokenPipeError:  # e.g. piped into head
             os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 0
+    from . import pictures
     from .app import BkxApp
 
-    BkxApp(source, args.theme, other=other, report=report, movetime=args.movetime or 0.5,
+    BkxApp(source, args.theme, other=other, report=report, images=pictures.load(), movetime=args.movetime or 0.5,
            engine_command=[args.engine] if args.engine else None).run()
     return 0
 

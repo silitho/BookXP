@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.10.16 (28.12.2026)
+
+In iTerm2, Ghostty and kitty the terminal interface shows the board as a picture with the figures of the graphical view. Apple’s Terminal keeps the figures drawn with characters.
+
+Website: the “Features” page has a section “In the terminal or in the browser”.
+
+## 0.10.15 (28.12.2026)
+
+In the graphical view tree and move table share the width about equally. “Start position” (terminal: `Home`) also closes the tree down to the first moves.
+
+## 0.10.14 (28.12.2026)
+
+The board of the terminal interface grows with the window, up to squares of 11×5 characters with drawn pieces.
+
+## 0.10.13 (28.12.2026)
+
+The graphical view (`--gui`, `--window`) has the expandable tree of the book moves, between board and move table.
+
 ## 0.10.12 (28.12.2026)
 
 Website: the “Features” page has screenshots (search, comparison, practice, engine rating, terminal), the logo is a little lighter, and the introduction of the “About” page is one paragraph.

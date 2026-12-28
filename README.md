@@ -27,9 +27,11 @@ The core (`bkx.core`) can be imported without the user interface.
 
 The version number is shown in the header next to the name, and by `bkx --version`.
 
+In the terminal interface the board grows with the window: large windows get drawn pieces (largest from about 160 × 50 characters). iTerm2, Ghostty and kitty show the figures as pictures.
+
 ## Graphical view
 
-`bkx book.bin --gui` serves a page at http://127.0.0.1:8000 with drawn pieces and board coordinates; “Flip board” (key `f` in the terminal interface) shows it from Black's side. Buttons pick the language (`EN`, `DE`) and the board colour; “Help” (or `?`, also in the terminal) explains the controls. The page says when it cannot reach BookXP. `--window` shows it in its own window (`pip install -e ".[window]"`). There, too, an engine rates the moves (“Engine”, with `--engine path/to/sice`) and you can practise lines (“Practise”).
+`bkx book.bin --gui` serves a page at http://127.0.0.1:8000 with drawn pieces, board coordinates and an expandable tree of the book moves; “Flip board” (key `f` in the terminal interface) shows it from Black's side. Buttons pick the language (`EN`, `DE`) and the board colour; “Help” (or `?`, also in the terminal) explains the controls. The page says when it cannot reach BookXP. `--window` shows it in its own window (`pip install -e ".[window]"`). There, too, an engine rates the moves (“Engine”, with `--engine path/to/sice`) and you can practise lines (“Practise”).
 
 ## CTG, ABK, OBK
 

@@ -3,7 +3,7 @@ import asyncio
 
 import chess
 import pytest
-from textual.widgets import DataTable, Tree
+from textual.widgets import DataTable, Static, Tree
 
 from bkx import __version__
 from bkx import cli, core, web
@@ -177,3 +177,40 @@ def test_visible_name(source, capsys):
         cli.main(["--help"])
     assert capsys.readouterr().out.startswith("usage: bkx ")
     assert "<title>BookXP</title>" in web.PAGE.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("window, square", [((80, 24), 3), ((110, 30), 5), ((130, 34), 7),
+                                            ((140, 42), 9), ((160, 50), 11)])
+def test_board_grows_with_window(source, window, square):
+    """SPEC 5: the largest board that fits, with coordinates and all 32 pieces visible."""
+    app = BkxApp(source)
+
+    async def script(pilot):
+        lines = app.query_one("#board", Static).render().plain.split("\n")
+        assert len(lines[-2]) == 2 + 8 * square
+        assert [line[0] for line in lines[:-1] if line[0] != " "] == list("87654321")
+        assert lines[-1].split() == list("abcdefgh")
+
+    async def main():
+        async with app.run_test(size=window) as pilot:
+            await pilot.pause()
+            await script(pilot)
+
+    asyncio.run(main())
+
+
+def test_start_closes_tree(source):
+    """SPEC 5: Home returns to the start position and closes the tree below the first moves."""
+    app = BkxApp(source)
+
+    async def script(pilot):
+        tree = app.query_one("#tree", Tree)
+        app.show(after("e4", "c5"))
+        await pilot.pause()
+        await pilot.press("home")
+        await pilot.pause()
+        assert app.board == chess.Board()
+        assert tree.root.is_expanded and not any(node.is_expanded for node in tree.root.children)
+        assert tree.cursor_node is tree.root
+
+    run(app, script)

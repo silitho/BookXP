@@ -8,7 +8,7 @@ The header shows the version next to the name. Website: <https://silitho.github.
 | `↑` `↓` | choose a move, position or node |
 | `Enter`, `→` | play the move |
 | `←` | one move back |
-| `Home` | start position |
+| `Home` | start position, the tree closes |
 | `Tab` | switch between the panels |
 | `f` | flip the board (view from Black) |
 | `/` | search |
@@ -27,6 +27,10 @@ The header shows the version next to the name. Website: <https://silitho.github.
 | `q` | quit |
 
 On a Mac without a `Home` key: `Fn` + `←`.
+
+**Pictures:** In iTerm2, Ghostty and kitty the figures are pictures (Python 3.12 or newer, and always in `build/bkx`). Apple's Terminal cannot show pictures and draws them with characters.
+
+**Board size:** The board grows with the window. Enlarge the window (or make the font smaller, `Cmd` + `-`) for large drawn pieces; from about 160 × 50 characters they are at their largest.
 
 **Search:** FEN, ECO code (`C65`), line of moves (`e4 e5 Nf3` or `1.e4 e5 2.Sf3`) or parts of the English or German name (`ruy berlin`, `spanische berliner`). In the result list `Enter` jumps to the position. “in file” means that there are moves for the position (EPD: the position is in the file).
 
@@ -54,7 +58,7 @@ On a Mac without a `Home` key: `Fn` + `←`.
 
 **Tune (`--tune`):** changes weights only, by the results of the games. Missing positions are not added. Whether the book then plays stronger has to be shown by an SPRT match.
 
-**Graphical:** `bkx book.bin --gui` shows the book in the browser with board coordinates, clickable moves and search (stop with Ctrl+C). “No connection to BookXP” means that it was stopped: start it again and reload the page. If port 8000 is taken, choose another one with `--port`. The `EN`/`DE` button changes and saves the language. “Help” (key `?`) explains the page. The colour button changes the board colour (keyboard: `Enter`, `↑` `↓`, `Esc`). “Flip board” shows the position from Black's side. “Engine” rates the moves of the shown position one after another (`--engine`; 0.2 s per move, other with `--movetime`); “Practise” hides the book moves and lets you play the line, “End practice” returns. Check is only in the terminal interface.
+**Graphical:** `bkx book.bin --gui` shows the book in the browser with board coordinates, clickable moves and search (stop with Ctrl+C). Next to the board is the tree: `▸` opens the book moves below a move, a click on a move shows the position. “Start position” also closes the tree. “No connection to BookXP” means that it was stopped: start it again and reload the page. If port 8000 is taken, choose another one with `--port`. The `EN`/`DE` button changes and saves the language. “Help” (key `?`) explains the page. The colour button changes the board colour (keyboard: `Enter`, `↑` `↓`, `Esc`). “Flip board” shows the position from Black's side. “Engine” rates the moves of the shown position one after another (`--engine`; 0.2 s per move, other with `--movetime`); “Practise” hides the book moves and lets you play the line, “End practice” returns. Check is only in the terminal interface.
 
 **Graphical compare:** `bkx a.bin --gui --compare b.bin` shows both shares, arrows in two colours (orange A, green B) and the list under “Differences”; a click jumps to the position. With large books the list takes a few seconds.
 
