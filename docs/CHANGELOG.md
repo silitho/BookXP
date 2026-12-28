@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.9 (28.12.2026)
+
+The footer of the website looks like the one of BenchLab: one row with the GitHub symbol, licence and third-party software.
+
 ## 0.10.8 (28.12.2026)
 
 The help is also in the GitHub wiki, in English and German; `website/wiki.py` builds it from `help.md` and `help_de.md`.
