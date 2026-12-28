@@ -1,0 +1,19 @@
+<header class="band dark hero sub page">{{nav}}<h1>[[BookXP herunterladen||Download BookXP]]</h1><p class="lead">[[Version {{release}} vom {{date}}.||Version {{release}} of {{date}}.]]</p></header>
+<section class="band soft"><div class="dl" style="margin-top:0">{{dl}}</div>
+<div class="prose"><p>[[Die Datei braucht kein Python. Sie läuft nur auf Macs mit Apple Silicon ab macOS 27.||The file needs no Python. It runs only on Macs with Apple Silicon and macOS 27 or newer.]]</p>
+<p><a href="{{repo}}/releases">[[Alle Versionen||All versions]]</a> · <a href="{{repo}}">[[Quellcode||Source code]]</a> · <a href="{{repo}}/blob/main/LICENSE">[[Lizenz GPL-3||GPL-3 licence]]</a></p></div></section>
+<section class="band"><div class="prose"><h2>[[Mit der fertigen Datei||With the ready-made file]]</h2>
+<p>[[Lade das Archiv und die Prüfsumme, dann im Terminal:||Download the archive and the checksum, then in the Terminal:]]</p>
+<pre tabindex="0">shasum -a 256 -c bkx-{{release}}-macos-arm64.tar.gz.sha256
+tar -xzf bkx-{{release}}-macos-arm64.tar.gz
+bkx-{{release}}-macos-arm64/bkx path/to/book.bin</pre>
+<p>[[Das Programm ist nicht von Apple beglaubigt. Blockiert macOS den Start, hebt dieser Befehl die Sperre auf:||The program is not notarised by Apple. If macOS blocks it, this command lifts the block:]]</p>
+<pre tabindex="0">xattr -d com.apple.quarantine bkx-{{release}}-macos-arm64/bkx</pre>
+<h2>[[Mit Python (macOS, Linux)||With Python (macOS, Linux)]]</h2>
+<p>[[Du brauchst Python ab Version 3.9.||You need Python 3.9 or newer.]]</p>
+<pre tabindex="0">git clone {{repo}}.git
+cd BookXP
+python3 -m venv .venv
+.venv/bin/pip install -U pip
+.venv/bin/pip install -e ".[web]"
+.venv/bin/bkx path/to/book.bin</pre></div></section>

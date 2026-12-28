@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.7 (28.12.2026)
+
+BookXP has a website in English and German, built from `website/` (screenshots, features, download, documentation).
+
 ## 0.10.6 (28.12.2026)
 
 The engine button of the graphical view shows each rating as soon as it is there and thinks 0.2 s per move by default (`--movetime` changes it). Leaving the position stops the engine.

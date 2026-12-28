@@ -2,6 +2,8 @@
 
 A small terminal tool to browse chess opening books: Polyglot `.bin`, PGN and EPD. It never changes a file it opened; anything written goes to a new file.
 
+Website: <https://silitho.github.io/BookXP/>
+
 ## Install
 
 Python 3.9 or newer.

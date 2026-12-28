@@ -2,6 +2,8 @@
 
 Ein kleines Terminal-Werkzeug zum Ansehen von Eröffnungsbüchern: Polyglot `.bin`, PGN und EPD. Es ändert nie eine geöffnete Datei; Geschriebenes geht in eine neue Datei.
 
+Webseite: <https://silitho.github.io/BookXP/de/>
+
 ## Installieren
 
 Python 3.9 oder neuer.

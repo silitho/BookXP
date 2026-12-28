@@ -1,0 +1,18 @@
+# BookXP website
+
+The source of <https://silitho.github.io/BookXP/>. `.github/workflows/pages.yml` builds and publishes
+it when a change to this folder, `help.md`, `help_de.md` or `pyproject.toml` reaches `main`.
+
+Try it locally:
+
+```
+.venv/bin/python website/build.py
+.venv/bin/python website/check_links.py
+```
+
+The result is in `website/site/`, English at the root and German in `de/`.
+
+- **Text:** `src/*.html`. `[[Deutsch||English]]` holds both languages, `{{name}}` is filled in by `build.py`.
+- **Documentation page:** comes from `help.md`, the German one from `help_de.md`. A paragraph that starts with a bold label (`**Search:**`) becomes a section.
+- **Screenshots:** `src/img/`, made with `.venv/bin/python website/shots.py BOOK.bin` (needs Google Chrome).
+- **Release:** the download buttons use the latest GitHub release.
