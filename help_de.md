@@ -30,7 +30,7 @@ Auf einem Mac ohne `Pos1`-Taste: `Fn` + `←`.
 
 **Bildfiguren:** In iTerm2, Ghostty und kitty sind die Figuren Bilder (Python ab 3.12, in `build/bkx` immer). Apples Terminal kann keine Bilder zeigen und zeichnet sie aus Zeichen.
 
-**Brettgröße:** Das Brett wächst mit dem Fenster. Für große gezeichnete Figuren das Fenster vergrößern (oder die Schrift verkleinern, `Cmd` + `-`); ab etwa 160 × 50 Zeichen sind sie am größten.
+**Brettgröße:** Das Brett wächst mit dem Fenster. Für große gezeichnete Figuren mit Kontur und Schatten das Fenster vergrößern (oder die Schrift verkleinern, `Cmd` + `-`); ab etwa 160 × 50 Zeichen sind sie am größten.
 
 **Suchen:** FEN, ECO-Code (`C65`), Zugfolge (`1.e4 e5 2.Sf3` oder `e4 e5 Nf3`) oder Teile des deutschen oder englischen Namens (`spanische berliner`, `ruy berlin`). In der Ergebnisliste springt `Enter` zur Stellung. „in Datei“ heißt: Zur Stellung gibt es Züge (bei EPD: die Stellung steht in der Datei).
 

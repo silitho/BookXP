@@ -1,6 +1,7 @@
 """Textual user interface."""
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -28,32 +29,67 @@ GLYPHS = {chess.PAWN: "♟", chess.KNIGHT: "♞", chess.BISHOP: "♝",
 
 
 # larger boards draw the pieces in half blocks: two pixel rows per line
-ART = {
-    3: {
-        chess.PAWN: ".......|..###..|..###..|...#...|..###..|.#####.",
-        chess.KNIGHT: "..##...|.####..|##.##..|...##..|..###..|.#####.",
-        chess.BISHOP: "...#...|..#.#..|..###..|...#...|..###..|.#####.",
-        chess.ROOK: ".#.#.#.|.#####.|..###..|..###..|..###..|.#####.",
-        chess.QUEEN: "#..#..#|##.#.##|.#####.|.#####.|..###..|.#####.",
-        chess.KING: "...#...|.#####.|...#...|.#####.|..###..|.#####.",
-    },
-    4: {
-        chess.PAWN: ".........|.........|...###...|..#####..|...###...|....#....|..#####..|.#######.",
-        chess.KNIGHT: "...#.....|..####...|.##.###..|#######..|##..###..|...###...|..#####..|.#######.",
-        chess.BISHOP: "....#....|...##....|..##.##..|..#.###..|...###...|....#....|..#####..|.#######.",
-        chess.ROOK: ".##.#.##.|.#######.|..#####..|..#####..|..#####..|..#####..|.#######.|.#######.",
-        chess.QUEEN: ".#..#..#.|#.#.#.#.#|##.###.##|.#######.|.#######.|..#####..|..#####..|.#######.",
-        chess.KING: "....#....|..#####..|....#....|.##.#.##.|#########|#########|.#######.|.#######.",
-    },
-    5: {
-        chess.PAWN: "...........|...........|....###....|...#####...|...#####...|....###....|....###....|...#####...|..#######..|.#########.",
-        chess.KNIGHT: "....#.#....|...#####...|..##.####..|.#########.|###..#####.|##..#####..|...#####...|...#####...|..#######..|.#########.",
-        chess.BISHOP: ".....#.....|....###....|...##.##...|..##.####..|..#.#####..|...#####...|....###....|.....#.....|..#######..|.#########.",
-        chess.ROOK: ".##.###.##.|.##.###.##.|.#########.|..#######..|...#####...|...#####...|...#####...|..#######..|.#########.|.#########.",
-        chess.QUEEN: ".....#.....|.#..###..#.|###..#..###|.#..###..#.|.##.###.##.|.#########.|..#######..|...#####...|..#######..|.#########.",
-        chess.KING: ".....#.....|....###....|.....#.....|.###.#.###.|#####.#####|###########|.#########.|..#######..|..#######..|.#########.",
-    },
-}
+def _art(pawn, knight, bishop, rook, queen, king):
+    return {piece: rows.split() for piece, rows in enumerate((pawn, knight, bishop, rook, queen, king), chess.PAWN)}
+
+
+ART_SMALL = _art(  # 7 x 6 pixels
+    "....... ....... ..###.. ...#... ..###.. .#####.",
+    "..#.#.. .#####. ##.###. #..###. ..###.. .#####.",
+    "...#... ..#.##. ..###.. ...#... ..###.. .#####.",
+    ".#.#.#. .#####. ..###.. ..###.. ..###.. .#####.",
+    "#..#..# ##.#.## .#####. .#####. ..###.. .#####.",
+    "...#... ..###.. ...#... ##.#.## ####### .#####.")
+ART_LARGE = _art(  # 9 x 8 pixels
+    "......... ......... ...###... ..#####.. ...###... ...###... ..#####.. .#######.",
+    "...#.#... ..#####.. .##.####. ########. ###.####. ...####.. ..#####.. .#######.",
+    "....#.... ...###... ..###.#.. ..##.##.. ..#.###.. ...###... ..#####.. .#######.",
+    ".##.#.##. .##.#.##. .#######. ..#####.. ..#####.. ..#####.. .#######. .#######.",
+    "#...#...# ##.###.## .#######. .#######. ..#####.. ...###... ..#####.. .#######.",
+    "....#.... ..#####.. ....#.... .##.#.##. ####.#### .#######. ..#####.. .#######.")
+# body, shade, outline
+WHITE = ("#ffffff", "#aebccb", "#14181c")
+BLACK_OUTLINED = ("#343b43", "#14181c", "#050607")
+BLACK_PLAIN = ("#0b0b0b", "#3d454e")
+
+
+def _shaded(rows):
+    """Marks the right side of every run of three or more pixels as shade (+)."""
+    def side(run):
+        length = len(run[0])
+        dark = 0 if length < 3 else 2 if length >= 7 else 1
+        return "#" * (length - dark) + "+" * dark
+    return [re.sub("#+", side, row) for row in rows]
+
+
+def _outlined(rows):
+    """Adds a margin of one pixel and draws the outline (o) into it."""
+    width = len(rows[0]) + 2
+    grid = ["." * width, *(f".{row}." for row in rows), "." * width]
+
+    def touches(y, x):
+        return any(0 <= j < len(grid) and 0 <= i < width and grid[j][i] in "#+"
+                   for j, i in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)))
+    return ["".join("o" if c == "." and touches(y, x) else c for x, c in enumerate(row))
+            for y, row in enumerate(grid)]
+
+
+# by the height of a square in lines
+DRAWN = {3: {piece: _shaded(rows) for piece, rows in ART_SMALL.items()},
+         4: {piece: _outlined(_shaded(rows)) for piece, rows in ART_SMALL.items()},
+         5: {piece: _outlined(_shaded(rows)) for piece, rows in ART_LARGE.items()}}
+
+
+def _half_blocks(top: str, low: str, colors: tuple, back: str):
+    """One line of a square: (character, style) for every two pixels on top of each other."""
+    for upper, lower in zip(top, low):
+        a, b = (None if pixel == "." else colors["#+o".index(pixel)] for pixel in (upper, lower))
+        if a == b:
+            yield (" ", f"on {back}") if a is None else ("█", f"{a} on {back}")
+        elif a is None:
+            yield "▄", f"{b} on {back}"
+        else:
+            yield "▀", f"{a} on {b or back}"
 
 
 def square_cells(size: int) -> tuple[int, int]:
@@ -75,7 +111,7 @@ def board_text(board: chess.Board, theme: str, size: int, flipped: bool = False)
     light, dark, last = core.THEMES[theme]
     marked = {board.peek().from_square, board.peek().to_square} if board.move_stack else set()
     width, height = square_cells(size)
-    drawn = ART.get(height)
+    drawn = DRAWN.get(height)
     label = height // 2 if drawn else height - 1
     text = Text(no_wrap=True)
     files = range(7, -1, -1) if flipped else range(8)
@@ -89,11 +125,12 @@ def board_text(board: chess.Board, theme: str, size: int, flipped: bool = False)
                 color = piece and ("#ffffff" if piece.color else "#0b0b0b")
                 style, cells = f"on {back}", " " * width
                 if piece and drawn:
-                    picture = drawn[piece.piece_type].split("|")
-                    cells = "".join(" ▀▄█"[(top == "#") + 2 * (low == "#")]
-                                    for top, low in zip(picture[2 * row], picture[2 * row + 1]))
-                    style = f"{color} on {back}"
-                elif piece and row == height - 1:
+                    picture = drawn[piece.piece_type]
+                    colors = WHITE if piece.color else (BLACK_PLAIN if height == 3 else BLACK_OUTLINED)
+                    for character, part in _half_blocks(picture[2 * row], picture[2 * row + 1], colors, back):
+                        text.append(character, part)
+                    continue
+                if piece and row == height - 1:
                     cells = GLYPHS[piece.piece_type].center(width)
                     style = f"bold {color} on {back}"
                 text.append(cells, style)

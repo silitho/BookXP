@@ -37,7 +37,7 @@ Der Kern (`bkx.core`) lässt sich ohne Oberfläche importieren.
 
 Die Versionsnummer steht im Kopf neben dem Namen und wird mit `bkx --version` ausgegeben.
 
-In der Terminal-Oberfläche wächst das Brett mit dem Fenster: Große Fenster bekommen gezeichnete Figuren (am größten ab etwa 160 × 50 Zeichen). iTerm2, Ghostty und kitty zeigen die Figuren als Bilder.
+In der Terminal-Oberfläche wächst das Brett mit dem Fenster: Große Fenster bekommen gezeichnete Pixelfiguren mit Schatten und Kontur (am größten ab etwa 160 × 50 Zeichen). iTerm2, Ghostty und kitty zeigen die Figuren als Bilder.
 
 ## Grafische Ansicht
 

@@ -7,7 +7,7 @@ from textual.widgets import DataTable, Static, Tree
 
 from bkx import __version__
 from bkx import cli, core, web
-from bkx.app import BkxApp, SearchScreen, SettingsScreen, board_text
+from bkx.app import BkxApp, SearchScreen, SettingsScreen, board_text, square_cells
 from test_core import PGN, after, make_bin
 
 
@@ -62,6 +62,31 @@ def test_board_coordinates(tall):
     lines = board_text(chess.Board(), "blau", tall).plain.split("\n")
     assert [line[0] for line in lines[:-1] if line[0] != " "] == list("87654321")
     assert lines[-1].split() == list("abcdefgh")
+
+
+def colours(size):
+    """The colours of the pieces in the start position on a drawn board."""
+    text = board_text(chess.Board(), "blau", size)
+    return {part.lower() for span in text.spans for part in str(span.style).split()}
+
+
+@pytest.mark.parametrize("size", [4, 3])
+def test_large_drawn_pieces_have_outline_and_shade(size):
+    assert {"#ffffff", "#aebccb", "#14181c",  # white: body, shade, outline
+            "#343b43", "#050607"} <= colours(size)  # black: dark gray body, outline
+
+
+def test_small_drawn_pieces_have_shade_only():
+    assert {"#ffffff", "#aebccb", "#0b0b0b", "#3d454e"} <= colours(2)
+    assert not {"#14181c", "#050607", "#343b43"} & colours(2)
+
+
+@pytest.mark.parametrize("size", [4, 3, 2])
+def test_drawn_squares_keep_their_size(size):
+    width, height = square_cells(size)
+    lines = board_text(chess.Board(), "blau", size).plain.split("\n")
+    assert len(lines) == 8 * height + 1
+    assert {len(line) for line in lines[:-1]} == {8 * width + 2}
 
 
 def test_search_jumps(source):

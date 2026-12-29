@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.29 (29.12.2026)
+
+Terminal interface: the pieces drawn with characters are new. They have clearer shapes, a shaded right side and, on the two larger boards, a dark outline. Pictures (iTerm2, Ghostty, kitty) and the graphical view are unchanged.
+
 ## 0.10.28 (29.12.2026)
 
 Documentation only: help, README, website and specification name the buttons “Start” and “Flip” as the graphical view does; the README points to the ready-made Mac file; the file size is given as about 25 MB; the jja link of the website leads to the current builds; third-party software of the website is listed. No change to the program.

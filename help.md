@@ -30,7 +30,7 @@ On a Mac without a `Home` key: `Fn` + `←`.
 
 **Pictures:** In iTerm2, Ghostty and kitty the figures are pictures (Python 3.12 or newer, and always in `build/bkx`). Apple's Terminal cannot show pictures and draws them with characters.
 
-**Board size:** The board grows with the window. Enlarge the window (or make the font smaller, `Cmd` + `-`) for large drawn pieces; from about 160 × 50 characters they are at their largest.
+**Board size:** The board grows with the window. Enlarge the window (or make the font smaller, `Cmd` + `-`) for large drawn pieces with outline and shading; from about 160 × 50 characters they are at their largest.
 
 **Search:** FEN, ECO code (`C65`), line of moves (`e4 e5 Nf3` or `1.e4 e5 2.Sf3`) or parts of the English or German name (`ruy berlin`, `spanische berliner`). In the result list `Enter` jumps to the position. “in file” means that there are moves for the position (EPD: the position is in the file).
 

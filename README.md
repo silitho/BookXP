@@ -37,7 +37,7 @@ The core (`bkx.core`) can be imported without the user interface.
 
 The version number is shown in the header next to the name, and by `bkx --version`.
 
-In the terminal interface the board grows with the window: large windows get drawn pieces (largest from about 160 × 50 characters). iTerm2, Ghostty and kitty show the figures as pictures.
+In the terminal interface the board grows with the window: large windows get drawn pixel pieces with shading and outline (largest from about 160 × 50 characters). iTerm2, Ghostty and kitty show the figures as pictures.
 
 ## Graphical view
 
