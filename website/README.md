@@ -1,7 +1,7 @@
 # BookXP website
 
 The source of <https://silitho.github.io/BookXP/>. `.github/workflows/pages.yml` builds and publishes
-it when a change to this folder, `help.md`, `help_de.md` or `pyproject.toml` reaches `main`.
+it when a change to this folder, `src/bkx/`, `help.md`, `help_de.md` or `pyproject.toml` reaches `main`.
 
 Try it locally:
 

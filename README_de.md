@@ -14,7 +14,9 @@ Webseite: <https://silitho.github.io/BookXP/de/> · Wiki: <https://github.com/si
 
 ## Installieren
 
-Python 3.9 oder neuer.
+Auf einem Mac mit Apple Silicon ab macOS 27 gibt es die fertige Datei im [neuesten Release](https://github.com/silitho/BookXP/releases/latest); sie braucht kein Python ([so startest du sie](https://silitho.github.io/BookXP/de/download.html)).
+
+Sonst: Python 3.9 oder neuer.
 
 ```sh
 python3 -m venv .venv
@@ -39,7 +41,7 @@ In der Terminal-Oberfläche wächst das Brett mit dem Fenster: Große Fenster be
 
 ## Grafische Ansicht
 
-`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren, Feldkoordinaten und aufklappbarem Baum der Buchzüge; „Brett drehen“ (in der Terminal-Oberfläche Taste `f`) zeigt es aus Sicht von Schwarz. Unter dem Brett geht es an den Anfang, zurück oder vor, dort wird ein Zug eingegeben, der beste Buchzug der Engine und die bekannten Varianten gezeigt. Knöpfe wählen Sprache (`EN`, `DE`) und Brettfarbe; „Hilfe“ (oder `?`, auch im Terminal) erklärt die Bedienung. Die Seite meldet, wenn sie BookXP nicht erreicht. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`). Auch dort bewertet eine Engine die Züge („Engine“, mit `--engine pfad/zu/sice`) und lassen sich Linien üben („Üben“).
+`bkx buch.bin --gui` öffnet eine Seite unter http://127.0.0.1:8000 mit gezeichneten Figuren, Feldkoordinaten und aufklappbarem Baum der Buchzüge; „Drehen“ (in der Terminal-Oberfläche Taste `f`) zeigt es aus Sicht von Schwarz. Unter dem Brett geht es an den Anfang, zurück oder vor, dort wird ein Zug eingegeben, der beste Buchzug der Engine und die bekannten Varianten gezeigt. Knöpfe wählen Sprache (`EN`, `DE`) und Brettfarbe; „Hilfe“ (oder `?`, auch im Terminal) erklärt die Bedienung. Die Seite meldet, wenn sie BookXP nicht erreicht. `--window` zeigt sie in einem eigenen Fenster (`pip install -e ".[window]"`). Auch dort bewertet eine Engine die Züge („Engine“, mit `--engine pfad/zu/sice`) und lassen sich Linien üben („Üben“).
 
 ## CTG, ABK, OBK
 
@@ -67,7 +69,7 @@ Mit `--print` kommt das Ergebnis als Text statt in der Oberfläche.
 
 ## Eine einzige Datei
 
-`tools/build_app.sh` baut `build/bkx` (etwa 20 MB, ohne installiertes Python lauffähig, auch mit `--web`, `--gui` und `--window`).
+`tools/build_app.sh` baut `build/bkx` (etwa 25 MB, ohne installiertes Python lauffähig, auch mit `--web`, `--gui` und `--window`).
 
 ## Testen
 

@@ -1,6 +1,6 @@
 # BookXP (Book Explorer): Ideen, Vorgehen und Technik
 
-Stand: 28.12.2026. Gebaut bis Version 0.8.6. Die Ideen unten sind der Stand vor dem Bauen.
+Stand: 29.12.2026. Gebaut bis Version 0.10.28. Die Ideen unten sind der Stand vor dem Bauen; was heute gilt, steht in [SPEC.md](SPEC.md).
 
 Hinter jedem Punkt steht das Linear-Issue im Projekt „BookXP“. Ohne Link sind der Überblick über vorhandene Werkzeuge, verworfene Alternativen und reine Hinweise.
 
@@ -231,5 +231,5 @@ Früher unter „Offen“, inzwischen entschieden oder erledigt:
 
 - Brett drehen, um ein Buch aus Sicht von Schwarz anzusehen: erledigt in 0.10.0 ([ME-658](https://linear.app/merdmann/issue/ME-658))
 - Befehlspalette und Meldungen zu falschen Optionen auf Deutsch: erledigt in 0.10.0 ([ME-659](https://linear.app/merdmann/issue/ME-659))
-- Release auf GitHub mit fertiger Mac-Datei ([ME-660](https://linear.app/merdmann/issue/ME-660))
-- Ein echtes SPRT-Match mit zwei Büchern ([ME-615](https://linear.app/merdmann/issue/ME-615/buch-tuning-mit-benchlab-prufen-gewichte-anpassen-alt-gegen-neu-per))
+- Release auf GitHub mit fertiger Mac-Datei: erledigt, zuerst 0.10.3 ([ME-660](https://linear.app/merdmann/issue/ME-660))
+- Ein echtes SPRT-Match mit zwei Büchern: gelaufen am 28./29.12.2026. Ein mit `--tune` angepasstes `gm2600.bin` (38.445 Partien) gegen das Original, SiCE 0.3.77, 6+0,06, 7.700 Partien: Elo +0,2 ± 4,5, H0 angenommen, also kein Gewinn nachweisbar ([ME-615](https://linear.app/merdmann/issue/ME-615/buch-tuning-mit-benchlab-prufen-gewichte-anpassen-alt-gegen-neu-per))

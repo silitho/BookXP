@@ -58,7 +58,7 @@ def fragments(lang):
     de = lang == 'de'
     cards = [('n', ('Klein', 'Small'), ('Ein Werkzeug für eine Aufgabe, ohne Datenbank und ohne Konto.', 'One tool for one job, with no database and no account.')),
              ('b', ('Schonend', 'Careful'), ('Ändert nie eine geöffnete Datei.', 'Never changes a file you open.')),
-             ('r', ('Ohne Python', 'No Python needed'), ('Auf dem Mac reicht eine Datei von etwa 20 MB.', 'On a Mac, one file of about 20 MB is enough.')),
+             ('r', ('Ohne Python', 'No Python needed'), ('Auf dem Mac reicht eine Datei von etwa 25 MB.', 'On a Mac, one file of about 25 MB is enough.')),
              ('q', ('Vielseitig', 'Versatile'), ('Polyglot, PGN, EPD und mit jja auch CTG, ABK und OBK.', 'Polyglot, PGN, EPD and, with jja, CTG, ABK and OBK.')),
              ('p', ('Zum Lernen', 'For learning'), ('Linien üben und sehen, wie die Eröffnung heißt.', 'Practise lines and see what the opening is called.')),
              ('k', ('Frei', 'Free'), ('Kostenlos unter der GPL-3, mit offenem Quellcode.', 'Free of charge under GPL-3, with open source code.'))]

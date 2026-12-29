@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.28 (29.12.2026)
+
+Documentation only: help, README, website and specification name the buttons “Start” and “Flip” as the graphical view does; the README points to the ready-made Mac file; the file size is given as about 25 MB; the jja link of the website leads to the current builds; third-party software of the website is listed. No change to the program.
+
 ## 0.10.27 (28.12.2026)
 
 CTG books: moves the book gives weight 0 are kept and listed with 0 %. Before, they were dropped, and many positions showed no move at all. Use a current build of jja: release 0.10.0 misreads CTG books.
